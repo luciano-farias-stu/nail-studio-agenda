@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nude &amp; Cherry Studio — Catálogo &amp; Reservas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body data-sticker-density="max">
+
+  <!-- Librería interna de stickers SVG (borde blanco die-cut) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="stk-cherry" viewBox="0 0 80 80">
+        <path d="M40 12 C34 26 24 38 22 48 A14 14 0 1 0 38 60 C41 53 41 44 41 34 C44 42 46 51 49 58 A14 14 0 1 0 62 47 C58 37 49 25 40 12 Z" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="26" cy="56" r="16" fill="#FFFFFF"/>
+        <circle cx="54" cy="53" r="16" fill="#FFFFFF"/>
+        <circle cx="40" cy="14" r="7" fill="#FFFFFF"/>
+        <path d="M40 15 C36 28 29 36 27 45" fill="none" stroke="#4D6B4A" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M40 15 C45 27 51 34 54 42" fill="none" stroke="#4D6B4A" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M41 16 C48 10 56 12 58 17 C51 20 45 20 41 16 Z" fill="#6F8F68" stroke="#4D6B4A" stroke-width="1.5"/>
+        <circle cx="26" cy="56" r="12" fill="#B81D3A"/>
+        <circle cx="54" cy="53" r="12" fill="#C92444"/>
+        <circle cx="22" cy="51" r="3" fill="#F8D2D9" opacity="0.9"/>
+        <circle cx="50" cy="48" r="3" fill="#F8D2D9" opacity="0.9"/>
+        <circle cx="24" cy="55" r="1.2" fill="#FFFFFF" opacity="0.85"/>
+        <circle cx="52" cy="52" r="1.2" fill="#FFFFFF" opacity="0.85"/>
+      </symbol>
+
+      <symbol id="stk-bow" viewBox="0 0 90 64">
+        <path d="M45 28 C28 10 10 14 10 29 C10 42 26 42 40 33 L28 54 L36 52 L41 37 L45 34 L49 37 L54 52 L62 54 L50 33 C64 42 80 42 80 29 C80 14 62 10 45 28 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/>
+        <path d="M42 32 L27 52 L34 51 L41 36 Z" fill="#E8C2BF"/>
+        <path d="M48 32 L63 52 L56 51 L49 36 Z" fill="#E8C2BF"/>
+        <path d="M44 29 C28 12 12 16 12 29 C12 40 27 40 43 32 Z" fill="#F2D2D0" stroke="#C98F8D" stroke-width="1.5"/>
+        <path d="M46 29 C62 12 78 16 78 29 C78 40 63 40 47 32 Z" fill="#F2D2D0" stroke="#C98F8D" stroke-width="1.5"/>
+        <ellipse cx="45" cy="30" rx="6.5" ry="5.5" fill="#B81D3A"/>
+        <circle cx="43.2" cy="28.3" r="1.4" fill="#FADCE2" opacity="0.85"/>
+      </symbol>
+
+      <symbol id="stk-sparkle" viewBox="0 0 64 64">
+        <path d="M32 6 C34 22 42 30 58 32 C42 34 34 42 32 58 C30 42 22 34 6 32 C22 30 30 22 32 6 Z" fill="#C9A47C" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M32 8 C34 22 42 30 56 32 C42 34 34 42 32 56 C30 42 22 34 8 32 C22 30 30 22 32 8 Z" fill="#D4AE83"/>
+        <circle cx="51" cy="14" r="4" fill="#B81D3A" stroke="#FFFFFF" stroke-width="2.5"/>
+      </symbol>
+
+      <symbol id="stk-heart" viewBox="0 0 64 64">
+        <path d="M32 54 C14 41 6 30 6 20 C6 11 13 6 21 6 C26 6 30 9 32 13 C34 9 38 6 43 6 C51 6 58 11 58 20 C58 30 50 41 32 54 Z" fill="#B81D3A" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M18 17 C16 20 17 24 20 26" fill="none" stroke="#FADCE2" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+      </symbol>
+
+      <symbol id="stk-polish" viewBox="0 0 64 80">
+        <rect x="23" y="6" width="18" height="24" rx="4" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8"/>
+        <rect x="13" y="30" width="38" height="42" rx="10" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8"/>
+        <rect x="24" y="8" width="16" height="22" rx="3" fill="#593E39"/>
+        <rect x="28" y="10" width="3" height="17" rx="1.5" fill="#8C6D66"/>
+        <rect x="15" y="31" width="34" height="38" rx="9" fill="#F4DDDA" stroke="#D5A8A3" stroke-width="2"/>
+        <rect x="19" y="39" width="26" height="26" rx="6" fill="#E8C2BE"/>
+        <rect x="21" y="45" width="22" height="13" rx="3" fill="#FFFFFF"/>
+        <circle cx="32" cy="51.5" r="3" fill="#B81D3A"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Capa ambiental de stickers flotantes (no bloquea clics) -->
+  <div class="ambient-stickers" aria-hidden="true">
+    <svg class="amb-stk stk-deco stk-extra amb-1"><use href="#stk-cherry"/></svg>
+    <svg class="amb-stk stk-deco amb-2"><use href="#stk-sparkle"/></svg>
+    <svg class="amb-stk stk-deco stk-extra amb-3"><use href="#stk-bow"/></svg>
+    <svg class="amb-stk stk-deco stk-extra amb-4"><use href="#stk-heart"/></svg>
+    <svg class="amb-stk stk-deco amb-5"><use href="#stk-polish"/></svg>
+    <svg class="amb-stk stk-deco stk-extra amb-6"><use href="#stk-sparkle"/></svg>
+  </div>
+
+  <!-- Barra superior limpia para clientas -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button id="nav-brand-trigger" class="topbar-brand" type="button" title="Inicio">
+        <span class="cherry-dot" aria-hidden="true"></span>
+        <span id="nav-brand-name" class="topbar-title">Nude &amp; Cherry Studio</span>
+      </button>
+
+      <div class="topbar-actions">
+        <button id="btn-top-book" class="btn-primary-cherry btn-xs" type="button">
+          Agendar hora
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+
+    <!-- ================= VISTA CLIENTA ================= -->
+    <section id="view-client" class="view-section is-active" aria-label="Vista Clienta">
+
+      <!-- Hero Collage Stickerbook -->
+      <div class="hero-scrapbook">
+        <span class="washi washi-top-left washi-cherry" aria-hidden="true"></span>
+        <span class="washi washi-top-right washi-stripe" aria-hidden="true"></span>
+
+        <svg class="hero-stk stk-deco hero-stk-cherry" aria-hidden="true"><use href="#stk-cherry"/></svg>
+        <svg class="hero-stk stk-deco hero-stk-bow" aria-hidden="true"><use href="#stk-bow"/></svg>
+        <svg class="hero-stk stk-deco stk-extra hero-stk-sparkle" aria-hidden="true"><use href="#stk-sparkle"/></svg>
+        <svg class="hero-stk stk-deco stk-extra hero-stk-polish" aria-hidden="true"><use href="#stk-polish"/></svg>
+
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="hero-badge-row">
+              <span class="pill-sticker pill-cherry">
+                <span class="mini-pulse"></span> Agenda abierta
+              </span>
+              <span id="hero-address-pill" class="pill-sticker pill-cream">Concepción</span>
+              <span class="pill-sticker pill-outline stk-extra">Polygel &amp; Permanente</span>
+            </div>
+
+            <div class="brand-cutout">
+              <p id="hero-eyebrow" class="hand-note">Sin registro · Confirmación por WhatsApp ♥</p>
+              <h1 id="hero-brand-name" class="hero-title">Nude &amp; Cherry Studio</h1>
+              <p id="hero-tagline" class="hero-subtitle">
+                Polygel, esmaltado permanente y nail art personalizado con estética suave y mini acentos cereza.
+              </p>
+            </div>
+
+            <div class="hero-cta-row">
+              <button class="btn-primary-cherry" type="button" data-go-tab="services">
+                Agendar mi hora →
+              </button>
+              <button class="btn-secondary-cream" type="button" data-go-tab="lookbook">
+                Ver diseños <span id="hero-count-badge" class="count-chip">4</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-collage-side stk-deco" aria-hidden="true">
+            <div class="stamp-circle">
+              <span>STUDIO</span>
+              <strong>2026</strong>
+              <span>★ CHILE ★</span>
+            </div>
+            <div class="mini-polaroid mp-1">
+              <div class="mp-swatch mp-swatch-cherry"></div>
+              <span class="hand-mini">Micro French</span>
+            </div>
+            <div class="mini-polaroid mp-2 stk-extra">
+              <div class="mp-swatch mp-swatch-nude"></div>
+              <span class="hand-mini">Milky Nude</span>
+            </div>
+            <div class="mini-note-tag">
+              <span>♡</span> Sin filtro · +3 sem.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ruta guiada 1 -> 2 -> 3 -->
+      <div class="journey-strip" aria-label="Cómo reservar">
+        <button class="journey-step is-active" type="button" data-step-nav="lookbook">
+          <span class="step-num">1</span>
+          <span class="step-copy">
+            <strong>Elige diseño</strong>
+            <small>Lookbook o carta</small>
+          </span>
+        </button>
+        <span class="journey-arrow" aria-hidden="true">→</span>
+        <button class="journey-step" type="button" data-step-nav="services">
+          <span class="step-num">2</span>
+          <span class="step-copy">
+            <strong>Servicio y extras</strong>
+            <small>Precio CLP exacto</small>
+          </span>
+        </button>
+        <span class="journey-arrow" aria-hidden="true">→</span>
+        <button class="journey-step" type="button" data-step-nav="booking">
+          <span class="step-num">3</span>
+          <span class="step-copy">
+            <strong>Fecha &amp; WhatsApp</strong>
+            <small>Reserva sin cuentas</small>
+          </span>
+        </button>
+      </div>
+
+      <!-- Cinta Marquee animada -->
+      <div class="marquee-wrap" aria-hidden="true">
+        <div class="marquee-track">
+          <span>Polygel Natural</span><i class="m-dot"></i>
+          <span>Esmaltado Permanente</span><i class="m-dot"></i>
+          <span>Diseño Personalizado</span><i class="m-dot"></i>
+          <span>Nail Art 3D</span><i class="m-dot"></i>
+          <span>Pedrería &amp; Perlas</span><i class="m-dot"></i>
+          <span>Encapsulado</span><i class="m-dot"></i>
+          <span>Polygel Natural</span><i class="m-dot"></i>
+          <span>Esmaltado Permanente</span><i class="m-dot"></i>
+          <span>Diseño Personalizado</span><i class="m-dot"></i>
+          <span>Nail Art 3D</span><i class="m-dot"></i>
+          <span>Pedrería &amp; Perlas</span><i class="m-dot"></i>
+          <span>Encapsulado</span><i class="m-dot"></i>
+        </div>
+      </div>
+
+      <!-- Pestañas adhesivas tipo cuaderno -->
+      <nav class="folder-tabs" aria-label="Secciones de clienta">
+        <button class="folder-tab is-active" type="button" data-tab="lookbook">
+          <span class="tab-dot"></span> 1. Diseños <span id="tab-gallery-count" class="tab-count">4</span>
+        </button>
+        <button class="folder-tab" type="button" data-tab="services">
+          <span class="tab-dot"></span> 2. Servicios <span id="tab-services-badge" class="tab-count" hidden>✓</span>
+        </button>
+        <button class="folder-tab" type="button" data-tab="booking">
+          <span class="tab-dot"></span> 3. Agendar <span id="tab-booking-badge" class="tab-count" hidden>✓</span>
+        </button>
+      </nav>
+
+      <!-- Pestaña 1: Lookbook Sticker Wall -->
+      <section id="panel-lookbook" class="tab-panel is-active">
+        <div class="section-header">
+          <div>
+            <span class="hand-note-sm">Inspiración real</span>
+            <h2 class="section-title">Muro de Diseños</h2>
+          </div>
+          <span class="section-sticker-tag">Toca una foto → «Quiero este diseño»</span>
+        </div>
+
+        <div id="gallery-filters" class="filter-strip" role="tablist" aria-label="Filtrar diseños"></div>
+        <div id="gallery-grid" class="sticker-wall"></div>
+
+        <div class="inline-next-box">
+          <p class="inline-next-text">¿Prefieres ver la carta o traer tu propia idea?</p>
+          <button class="btn-secondary-cream" type="button" data-go-tab="services">
+            Ir a elegir servicio &amp; extras →
+          </button>
+        </div>
+      </section>
+
+      <!-- Pestaña 2: Selector de Servicios Base + Extras -->
+      <section id="panel-services" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <span class="hand-note-sm">Arma tu cita en CLP</span>
+            <h2 class="section-title">Elige tu Servicio &amp; Extras</h2>
+          </div>
+          <span class="section-sticker-tag">1 base + todos los extras que quieras</span>
+        </div>
+
+        <div id="selected-ref-inline" class="ref-banner" hidden></div>
+
+        <div id="services-container" class="services-stack"></div>
+
+        <div id="services-summary-bar" class="services-summary-card">
+          <div>
+            <span class="summary-kicker">Tu selección actual</span>
+            <p id="services-summary-text" class="summary-main">
+              Elige un servicio base (Polygel o Permanente) para ver horarios.
+            </p>
+          </div>
+          <button id="btn-services-next" class="btn-primary-cherry" type="button">
+            Elegir fecha y hora →
+          </button>
+        </div>
+      </section>
+
+      <!-- Pestaña 3: Agendar Hora & WhatsApp -->
+      <section id="panel-booking" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <span class="hand-note-sm">Último paso</span>
+            <h2 class="section-title">Fecha, Hora &amp; WhatsApp</h2>
+          </div>
+          <span class="section-sticker-tag">Horarios reales anti-choques</span>
+        </div>
+
+        <div id="booking-service-banner" class="booking-service-box"></div>
+
+        <div class="booking-layout">
+          <div class="booking-main-col">
+
+            <!-- Paso 3A: Fecha -->
+            <div class="scrap-card">
+              <span class="washi washi-top-left washi-stripe" aria-hidden="true"></span>
+              <div class="card-step-head">
+                <span class="mini-step-pill">A</span>
+                <div>
+                  <h3 class="card-step-title">Elige el día</h3>
+                  <p id="booking-date-meta" class="card-step-sub">Solo se muestran bloques compatibles con tu duración.</p>
+                </div>
+              </div>
+              <div id="date-strip" class="date-strip" role="listbox" aria-label="Fechas disponibles"></div>
+            </div>
+
+            <!-- Paso 3B: Hora -->
+            <div class="scrap-card">
+              <div class="card-step-head">
+                <span class="mini-step-pill">B</span>
+                <div>
+                  <h3 class="card-step-title">Elige un bloque disponible</h3>
+                  <p id="slots-subtitle" class="card-step-sub">Selecciona primero un servicio base y una fecha.</p>
+                </div>
+              </div>
+              <div id="slots-grid" class="slots-grid"></div>
+            </div>
+
+            <!-- Paso 3C: Datos y Referencia -->
+            <form id="booking-form" class="scrap-card" novalidate>
+              <span class="washi washi-top-right washi-cherry" aria-hidden="true"></span>
+              <div class="card-step-head">
+                <span class="mini-step-pill">C</span>
+                <div>
+                  <h3 class="card-step-title">Tus datos &amp; referencia</h3>
+                  <p class="card-step-sub">No necesitas crear cuenta. Solo lo justo para confirmar por WhatsApp.</p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <label class="field">
+                  <span class="field-label">Nombre <b class="req">*</b></span>
+                  <input id="input-name" type="text" placeholder="Ej. Camila Rojas" autocomplete="name" required />
+                </label>
+
+                <label class="field">
+                  <span class="field-label">WhatsApp <b class="req">*</b></span>
+                  <input id="input-phone" type="tel" inputmode="tel" placeholder="+56 9 1234 5678" autocomplete="tel" required />
+                </label>
+              </div>
+
+              <div class="ref-section">
+                <span class="field-label">Diseño de referencia <small class="muted">(opcional)</small></span>
+                <div id="ref-preview-box" class="ref-preview-box" hidden></div>
+
+                <div class="ref-inputs-row">
+                  <label class="field flex-1">
+                    <input id="input-ref-url" type="url" placeholder="Pega un link (Instagram / Pinterest)" />
+                  </label>
+                  <label class="upload-pill">
+                    <span>Subir foto</span>
+                    <input id="input-ref-file" type="file" accept="image/*" hidden />
+                  </label>
+                </div>
+                <p class="field-hint">
+                  Si subes una foto desde tu celu, la verás aquí como vista previa y el mensaje te recordará adjuntarla en el chat de WhatsApp.
+                </p>
+              </div>
+
+              <label class="field">
+                <span class="field-label">Notas / forma / colores <small class="muted">(opcional)</small></span>
+                <textarea id="input-notes" rows="3" placeholder="Ej. Forma almendra corta, base milky rosa palo y mini cerezas en el anular..."></textarea>
+              </label>
+
+              <p id="booking-error" class="form-error" role="alert" hidden></p>
+            </form>
+          </div>
+
+          <aside class="booking-ticket-col">
+            <div class="ticket-card">
+              <span class="washi washi-card-center washi-cherry" aria-hidden="true"></span>
+              <svg class="ticket-stk stk-deco" aria-hidden="true"><use href="#stk-cherry"/></svg>
+              <div class="ticket-head">
+                <span class="hand-note-sm">Resumen de tu hora</span>
+                <h3 class="ticket-title">Ticket de Reserva</h3>
+              </div>
+
+              <div id="ticket-body" class="ticket-body"></div>
+
+              <button id="btn-confirm-wa" class="btn-wa" type="button">
+                <svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.79 14.07c-.24.68-1.42 1.3-1.95 1.38-.5.07-1.14.1-1.84-.12-.42-.14-.97-.32-1.67-.62-2.94-1.27-4.86-4.24-5.01-4.44-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.06 1.13 1.01 2.09 1.32 2.38 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.49.22.57.34.07.13.07.72-.17 1.4z"/>
+                </svg>
+                Confirmar reserva por WhatsApp
+              </button>
+              <p class="ticket-footnote">
+                Tu bloque se reserva al instante en la agenda y te abre el chat con el mensaje listo para enviar.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Footer discreto con acceso oculto al panel -->
+      <footer class="site-footer">
+        <div class="footer-brand">
+          <span class="cherry-dot" aria-hidden="true"></span>
+          <span id="footer-brand-line">Nude &amp; Cherry Studio · Concepción</span>
+        </div>
+        <button id="btn-open-admin-footer" class="footer-admin-link" type="button">
+          Acceso estudio
+        </button>
+      </footer>
+    </section>
+
+    <!-- ================= VISTA MANICURISTA COMPLETA ================= -->
+    <section id="view-admin" class="view-section" aria-label="Panel Manicurista">
+      <div class="admin-banner">
+        <div>
+          <span class="hand-note-sm">Panel del estudio</span>
+          <h2 class="section-title">Gestión de Agenda &amp; Negocio</h2>
+          <p class="stage-text-sm">
+            Todo lo que edites aquí se refleja en vivo en la Vista Clienta y se guarda en este navegador (listo para enlazar a Google Sheets en la Etapa 4).
+          </p>
+        </div>
+        <div class="admin-banner-actions">
+          <button id="btn-admin-density" class="chip-btn" type="button" title="Cambiar densidad visual de stickers">
+            <span class="chip-dot"></span>
+            <span id="admin-density-label">Stickers: MAX</span>
+          </button>
+          <button id="btn-back-client" class="btn-secondary-cream" type="button">
+            
+          <button id="btn-admin-refresh" class="chip-btn" type="button" title="Sincronizar reservas desde Google Sheets">
+  ↻ Actualizar
+</button>
+            ← Vista Clienta
+          </button>
+          <button id="btn-admin-logout" class="chip-btn danger-chip" type="button">
+            Bloquear
+          </button>
+        </div>
+      </div>
+
+      <!-- Resumen KPI rápido -->
+      <div id="admin-kpi-grid" class="kpi-grid"></div>
+
+      <!-- Sub-navegación del Panel -->
+      <nav id="admin-tabs" class="admin-subtabs" aria-label="Secciones del panel">
+        <button type="button" class="admin-subtab is-active" data-admin-tab="agenda">Agenda</button>
+        <button type="button" class="admin-subtab" data-admin-tab="income">Ingresos</button>
+        <button type="button" class="admin-subtab" data-admin-tab="catalog">Catálogo</button>
+        <button type="button" class="admin-subtab" data-admin-tab="settings">Ajustes</button>
+      </nav>
+
+      <!-- SUB-PANEL 1: AGENDA -->
+      <div id="admin-panel-agenda" class="admin-panel is-active">
+        <div class="admin-toolbar">
+          <div class="admin-toolbar-group">
+            <div class="seg-control">
+              <button id="agenda-mode-day" type="button" class="seg-btn is-active">Día</button>
+              <button id="agenda-mode-week" type="button" class="seg-btn">Semana</button>
+            </div>
+            <div class="date-nav">
+              <button id="agenda-prev" type="button" class="icon-btn" aria-label="Anterior">‹</button>
+              <input id="agenda-date-input" type="date" class="admin-date-input" aria-label="Fecha agenda" />
+              <button id="agenda-next" type="button" class="icon-btn" aria-label="Siguiente">›</button>
+            </div>
+            <button id="agenda-today" type="button" class="chip-btn">Hoy</button>
+          </div>
+
+          <div class="admin-toolbar-group">
+            <button id="btn-open-block-modal" type="button" class="btn-secondary-cream btn-sm">
+              + Bloquear hora
+            </button>
+            <button id="btn-open-manual-booking" type="button" class="btn-primary-cherry btn-sm">
+              + Cita manual
+            </button>
+          </div>
+        </div>
+
+        <div id="agenda-status-filters" class="filter-strip"></div>
+        <div id="agenda-summary-label" class="agenda-summary-bar"></div>
+        <div id="agenda-list" class="agenda-list"></div>
+      </div>
+
+      <!-- SUB-PANEL 2: INGRESOS -->
+      <div id="admin-panel-income" class="admin-panel">
+        <div class="income-head-bar">
+          <div>
+            <span class="hand-note-sm">Caja simple en CLP</span>
+            <h3 class="mini-heading" style="margin:2px 0 0">Resumen de Ingresos</h3>
+          </div>
+          <label class="month-picker-wrap">
+            <span>Mes:</span>
+            <input id="income-month-input" type="month" class="admin-month-input" />
+          </label>
+        </div>
+
+        <div id="income-kpi-grid" class="kpi-grid"></div>
+
+        <div class="income-grid-2">
+          <div class="admin-preview-card" style="margin-top:0">
+            <h4 class="mini-heading">Desglose por categoría (Completadas)</h4>
+            <div id="income-cat-breakdown" class="breakdown-list"></div>
+          </div>
+          <div class="admin-preview-card" style="margin-top:0">
+            <h4 class="mini-heading">Citas del mes por estado</h4>
+            <div id="income-status-breakdown" class="breakdown-list"></div>
+          </div>
+        </div>
+
+        <div class="admin-preview-card">
+          <h4 class="mini-heading">Historial completado del mes</h4>
+          <div id="income-history-list" class="bookings-preview-list"></div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 3: CATÁLOGO (Servicios + Galería) -->
+      <div id="admin-panel-catalog" class="admin-panel">
+        <div class="admin-toolbar">
+          <div class="seg-control">
+            <button id="catalog-sub-services" type="button" class="seg-btn is-active">Servicios y Extras</button>
+            <button id="catalog-sub-gallery" type="button" class="seg-btn">Galería / Lookbook</button>
+          </div>
+        </div>
+
+        <div id="catalog-services-view">
+          <div class="admin-toolbar">
+            <span class="storage-hint">Cambiar precios o duraciones no modifica el historial de citas ya registradas.</span>
+            <button id="btn-add-service" type="button" class="btn-primary-cherry btn-sm">+ Nuevo servicio</button>
+          </div>
+          <div id="admin-services-list"></div>
+        </div>
+
+        <div id="catalog-gallery-view" hidden>
+          <div class="info-callout">
+            Guarda tus fotos optimizadas (<code>.webp</code>) dentro de <code>assets/nails/</code> y escribe aquí su ruta (ej. <code>assets/nails/nuevo-set.webp</code>) o una URL pública. Evita imágenes en Base64 para no llenar <code>localStorage</code>.
+          </div>
+          <div class="admin-toolbar">
+            <span class="storage-hint">Cualquier nueva categoría en «Filtro» crea su pestaña sola en el Lookbook.</span>
+            <button id="btn-add-gallery" type="button" class="btn-primary-cherry btn-sm">+ Agregar foto</button>
+          </div>
+          <div id="admin-gallery-list" class="catalog-list"></div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 4: AJUSTES -->
+      <div id="admin-panel-settings" class="admin-panel">
+        <div class="settings-grid">
+
+          <!-- Horarios -->
+          <form id="settings-schedule-form" class="settings-card">
+            <div class="settings-head">
+              <h3 class="mini-heading" style="margin:0">Horarios de atención &amp; bloques</h3>
+              <p>Configura días abiertos, tramos horarios (ej. mañana y tarde) y margen de limpieza entre clientas.</p>
+            </div>
+            <div class="settings-grid-4">
+              <label class="field">
+                <span class="field-label">Intervalo (min)</span>
+                <input id="set-step" type="number" min="10" max="120" step="5" />
+              </label>
+              <label class="field">
+                <span class="field-label">Buffer limpieza (min)</span>
+                <input id="set-buffer" type="number" min="0" max="60" step="5" />
+              </label>
+              <label class="field">
+                <span class="field-label">Anticipación mín. (hrs)</span>
+                <input id="set-lead" type="number" min="0" max="72" />
+              </label>
+              <label class="field">
+                <span class="field-label">Días futuros máx.</span>
+                <input id="set-advance" type="number" min="1" max="120" />
+              </label>
+            </div>
+
+            <div id="weekly-hours-rows" class="weekly-hours-list"></div>
+            <button type="submit" class="btn-primary-cherry btn-sm">Guardar horarios</button>
+          </form>
+
+          <!-- Marca y Estilo -->
+          <form id="settings-brand-form" class="settings-card">
+            <div class="settings-head">
+              <h3 class="mini-heading" style="margin:0">Marca, contacto &amp; estilo</h3>
+              <p>Edita estos campos para personalizar el salón sin tocar código (listo para vender marca blanca).</p>
+            </div>
+
+            <div class="settings-grid-3">
+              <label class="field">
+                <span class="field-label">Nombre del estudio</span>
+                <input id="set-brand-name" type="text" required />
+              </label>
+              <label class="field">
+                <span class="field-label">Ubicación / Comuna</span>
+                <input id="set-address" type="text" />
+              </label>
+              <label class="field">
+                <span class="field-label">WhatsApp estudio</span>
+                <input id="set-wa-number" type="tel" placeholder="56987654321" />
+              </label>
+            </div>
+
+            <label class="field" style="margin-bottom:10px">
+              <span class="field-label">Bajada / descripción corta</span>
+              <input id="set-tagline" type="text" />
+            </label>
+
+            <div class="settings-grid-3">
+              <label class="field">
+                <span class="field-label">Instagram</span>
+                <input id="set-instagram" type="text" placeholder="@tu.estudio" />
+              </label>
+              <label class="field">
+                <span class="field-label">Densidad de stickers</span>
+                <select id="set-density">
+                  <option value="max">MAX (Full scrapbook)</option>
+                  <option value="medium">MED (Equilibrado)</option>
+                  <option value="clean">LIMPIO (Minimalista)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">Color acento</span>
+                <div class="color-input-row">
+                  <input id="set-cherry-color" type="color" />
+                  <span class="storage-hint">Por defecto cereza #B81D3A</span>
+                </div>
+              </label>
+            </div>
+
+            <button type="submit" class="btn-primary-cherry btn-sm">Guardar marca y estilo</button>
+          </form>
+
+          <!-- Seguridad PIN -->
+          <form id="settings-pin-form" class="settings-card">
+            <div class="settings-head">
+              <h3 class="mini-heading" style="margin:0">Seguridad del Panel (PIN)</h3>
+              <p>Mientras opere en <code>localStorage</code> es una barrera visual; en la Etapa 4 se validará en Google Apps Script.</p>
+            </div>
+            <div class="settings-grid-3">
+              <label class="field">
+                <span class="field-label">PIN actual</span>
+                <input id="set-pin-current" type="password" inputmode="numeric" maxlength="4" placeholder="••••" />
+              </label>
+              <label class="field">
+                <span class="field-label">Nuevo PIN (4 dígitos)</span>
+                <input id="set-pin-new" type="password" inputmode="numeric" maxlength="4" placeholder="••••" />
+              </label>
+              <label class="field">
+                <span class="field-label">Confirmar nuevo PIN</span>
+                <input id="set-pin-confirm" type="password" inputmode="numeric" maxlength="4" placeholder="••••" />
+              </label>
+            </div>
+            <p id="pin-settings-error" class="form-error" style="margin-bottom:10px" hidden></p>
+            <button type="submit" class="btn-primary-cherry btn-sm">Cambiar PIN</button>
+          </form>
+
+          <!-- Respaldo y Etapa 4 -->
+          <div id="settings-backup" class="settings-card">
+            <div class="settings-head">
+              <h3 class="mini-heading" style="margin:0">Respaldo JSON &amp; conexión futura Google Sheets</h3>
+              <p>Descarga una copia antes de hacer cambios grandes o migrar a otro dispositivo.</p>
+            </div>
+
+            <div class="backup-actions">
+              <button id="btn-export-json" type="button" class="btn-secondary-cream btn-sm">
+                Exportar respaldo JSON
+              </button>
+              <label class="btn-secondary-cream btn-sm" style="cursor:pointer">
+                <span>Importar JSON</span>
+                <input id="input-import-json" type="file" accept="application/json,.json" hidden />
+              </label>
+              <button id="btn-reset-demo" type="button" class="chip-btn danger-chip">
+                Restaurar datos demo
+              </button>
+            </div>
+
+            <div class="gas-row">
+              <label class="field flex-1">
+                <span class="field-label">URL Web App Google Apps Script <small class="muted">(Etapa 4)</small></span>
+                <input id="set-gas-endpoint" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+              </label>
+              <button id="btn-save-gas" type="button" class="chip-btn">Guardar URL</button>
+            </div>
+            <p id="storage-status" class="storage-hint" style="margin-top:10px">Persistiendo en localStorage</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Barra flotante inferior inteligente -->
+  <div id="sticky-bar" class="sticky-bar">
+    <div class="sticky-bar-inner">
+      <div class="sticky-info">
+        <span id="sticky-kicker" class="sticky-kicker">
+          <span class="cherry-dot"></span> Paso 1 de 3
+        </span>
+        <span id="sticky-summary" class="sticky-main">Elige un diseño o servicio para comenzar</span>
+      </div>
+      <button id="sticky-cta" class="btn-primary-cherry btn-sm" type="button">
+        Elegir servicio →
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal detalle de diseño (Clienta) -->
+  <div id="design-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-card">
+      <button id="modal-close" class="modal-close" type="button" aria-label="Cerrar">×</button>
+      <div class="modal-scroll">
+        <div id="modal-preview" class="modal-preview-frame"></div>
+        <div class="modal-body">
+          <div id="modal-tags" class="modal-tags"></div>
+          <h3 id="modal-title" class="modal-title"></h3>
+          <p id="modal-service-meta" class="modal-meta"></p>
+          <p id="modal-addons-list" class="modal-addons-note"></p>
+          <div class="modal-actions-col">
+            <button id="modal-pick-btn" class="btn-primary-cherry btn-block" type="button">
+              Quiero este diseño →
+            </button>
+            <button id="modal-extras-btn" class="btn-secondary-cream btn-block" type="button">
+              Ajustar servicio o sumar extras
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal PIN de acceso al Panel -->
+  <div id="pin-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pin-title" hidden>
+    <div id="pin-dialog-card" class="modal-card pin-card">
+      <button id="pin-close" class="modal-close" type="button" aria-label="Cerrar">×</button>
+      <span class="washi washi-card-center washi-cherry" aria-hidden="true"></span>
+      <div class="pin-body">
+        <span class="hand-note-sm">Solo estudio</span>
+        <h3 id="pin-title" class="modal-title">Ingresa tu PIN</h3>
+        <p class="pin-sub">Código de 4 dígitos para abrir el panel de gestión.</p>
+
+        <div id="pin-dots" class="pin-dots" aria-live="polite">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <p id="pin-error" class="pin-error" hidden>PIN incorrecto. Intenta nuevamente.</p>
+
+        <div id="pin-pad" class="pin-pad">
+          <button type="button" data-digit="1">1</button>
+          <button type="button" data-digit="2">2</button>
+          <button type="button" data-digit="3">3</button>
+          <button type="button" data-digit="4">4</button>
+          <button type="button" data-digit="5">5</button>
+          <button type="button" data-digit="6">6</button>
+          <button type="button" data-digit="7">7</button>
+          <button type="button" data-digit="8">8</button>
+          <button type="button" data-digit="9">9</button>
+          <button type="button" data-action="clear" class="pin-fn">C</button>
+          <button type="button" data-digit="0">0</button>
+          <button type="button" data-action="back" class="pin-fn" aria-label="Borrar">⌫</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal confirmación exitosa WhatsApp (Clienta) -->
+  <div id="success-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="success-title" hidden>
+    <div class="modal-card">
+      <button id="success-close" class="modal-close" type="button" aria-label="Cerrar">×</button>
+      <span class="washi washi-card-center washi-blush" aria-hidden="true"></span>
+      <div class="success-body">
+        <svg class="stage-stk" aria-hidden="true"><use href="#stk-cherry"/></svg>
+        <span class="hand-note-sm">¡Bloque guardado!</span>
+        <h3 id="success-title" class="modal-title">Último toque en WhatsApp</h3>
+        <p id="success-summary" class="success-summary"></p>
+
+        <a id="success-wa-link" class="btn-wa btn-block" href="#" target="_blank" rel="noopener">
+          Abrir chat de WhatsApp
+        </a>
+        <div class="success-sub-actions">
+          <button id="success-copy-btn" class="btn-secondary-cream flex-1" type="button">
+            Copiar mensaje
+          </button>
+          <button id="success-done-btn" class="chip-btn" type="button">
+            Listo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODALES PANEL MANICURISTA ================= -->
+
+  <!-- Modal Bloquear hora -->
+  <div id="adm-block-modal" class="modal-backdrop" role="dialog" aria-modal="true" hidden>
+    <div class="modal-card admin-modal-card">
+      <button id="adm-block-close" class="modal-close" type="button" aria-label="Cerrar">×</button>
+      <form id="adm-block-form" class="admin-modal-body modal-scroll">
+        <span class="hand-note-sm">Agenda</span>
+        <h3 class="modal-title" style="margin-bottom:12px">Bloquear horario</h3>
+        <label class="field">
+          <span class="field-label">Fecha</span>
+          <input id="blk-date" type="date" required />
+        </label>
+        <div class="form-grid">
+          <label class="field">
+            <span class="field-label">Desde</span>
+            <input id="blk-start" type="time" required />
+          </label>
+          <label class="field">
+            <span class="field-label">Hasta</span>
+            <input id="blk-end" type="time" required />
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">Motivo</span>
+          <input id="blk-reason" type="text" placeholder="Ej. Colación, trámite, descanso" />
+        </label>
+        <p id="blk-error" class="form-error" hidden></p>
+        <div class="modal-footer-row">
+          <button type="submit" class="btn-primary-cherry btn-sm">Guardar bloqueo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Cita Manual -->
+  <div id="adm-booking-modal" class="modal-backdrop" role="dialog" aria-modal="true" hidden>
+    <div class="modal-card admin-modal-card">
+      <button id="adm-booking-close" class="modal-close" type="button" aria-label="Cerrar">×</button>
+      <form id="adm-booking-form" class="admin-modal-body modal-scroll">
+        <span class="hand-note-sm">Reserva directa / DM</span>
+        <h3 class="modal-title" style="margin-bottom:12px">Nueva cita manual</h3>
+        <div class="form-grid">
+          <label class="field">
+            <span class="field-label">Nombre clienta</span>
+            <input id="mb-name" type="text" placeholder="Ej. Fernanda Muñoz" required />
+          </label>
+          <label class="field">
+            <span class="field-label">WhatsApp</span>
+            <input id="mb-phone" type="tel" placeholder="+56 9 1234 5678" />
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">Servicio base</span>
+          <select id="mb-service"></select>
+        </label>
+        <div class="field">
+          <span class="field-label">Extras</span>
+          <div id="mb-addons" class="addon-checks"></div>
+        </div>
+        <div class="form-grid">
+          <label class="field">
+            <span class="field-label">Fecha</span>
+            <input id="mb-date" type="date" required />
+          </label>
+          <label class="field">
+            <span class="field-label">Hora inicio</span>
+            <input id="mb-start" type="time" required />
+          </label>
+        </div>
+        <p id="mb-duration-info" class="storage-hint" style="margin:0 0 10px"></p>
+        <div class="form-grid">
+          <label class="field">
+            <span class="field-label">Total CLP</span>
+            <input id="mb-total" type="number" min="0" step="500" />
+          </label>
+          <label class="field">
+            <span class="field-label">Estado inicial</span>
+            <select id="mb-status">
+              <option value="Confirmada">Confirmada</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Completada">Completada</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">Notas</span>
+          <textarea id="mb-notes" rows="2" placeholder="Detalles acordados por DM/WhatsApp"></textarea>
+        </label>
+        <p id="mb-error" class="form-error" hidden></p>
+        <div class="modal-footer-row">
+          <button type="submit" class="btn-primary-cherry btn-sm">Guardar cita</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Ver referencia / notas -->
+  <div id="adm-ref-modal" class="modal-backdrop" role="dialog" aria-modal="true" hidden>
+    <div class="modal-card admin-modal-card">
+      <button id="adm-ref-close" class="modal-close" type="button" aria-label="Cerrar">×</button>
+      <div class="admin-modal-body modal-scroll">
+        <span class="hand-note-sm">Ficha de la cita</span>
+        <h3 class="modal-title" style="margin-bottom:12px">Referencia &amp; Notas</h3>
+        <div id="adm-ref-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Plantillas WhatsApp a Clienta -->
+  <div id="adm-wa-modal" class="modal-backdrop" role="dialog" aria-modal="true" hidden>
+    <div class="modal-card admin-modal-card">
+      <button id="adm-wa-close" class="modal-close" type="button" aria-label="Cerrar">×</button>
+      <div class="admin-modal-body modal-scroll">
+        <span class="hand-note-sm">Mensajes rápidos</span>
+        <h3 id="adm-wa-title" class="modal-title">WhatsApp</h3>
+        <div id="adm-wa-templates" class="wa-template-list"></div>
+        <label class="field">
+          <span class="field-label">Mensaje libre</span>
+          <textarea id="adm-wa-custom-text" rows="2"></textarea>
+        </label>
+        <div class="modal-footer-row">
+          <button id="adm-wa-custom-copy" type="button" class="mini-btn">Copiar</button>
+          <a id="adm-wa-custom-link" class="mini-btn mini-btn-wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Editor de Servicio -->
+  <div id="adm-service-modal" class="modal-backdrop" role="dialog" aria-modal="true" hidden>
+    <div class="modal-card admin-modal-card">
+      <button id="adm-service-close" class="modal-close" type="button" aria-label="Cerrar">×</button>
+      <form id="adm-service-form" class="admin-modal-body modal-scroll">
+        <span class="hand-note-sm">Catálogo CLP</span>
+        <h3 id="adm-service-title" class="modal-title" style="margin-bottom:12px">Servicio</h3>
+        <input id="srv-id" type="hidden" />
+        <label class="field">
+          <span class="field-label">Categoría</span>
+          <select id="srv-category"></select>
+        </label>
+        <label class="field">
+          <span class="field-label">Nombre</span>
+          <input id="srv-name" type="text" required />
+        </label>
+        <label class="field">
+          <span class="field-label">Descripción breve</span>
+          <textarea id="srv-desc" rows="2"></textarea>
+        </label>
+        <div class="form-grid">
+          <label class="field">
+            <span class="field-label">Precio CLP</span>
+            <input id="srv-price" type="number" min="0" step="500" required />
+          </label>
+          <label class="field">
+            <span class="field-label">Duración (min)</span>
+            <input id="srv-duration" type="number" min="5" step="5" required />
+          </label>
+        </div>
+        <div class="form-grid">
+          <label class="field">
+            <span class="field-label">Etiquetas (coma)</span>
+            <input id="srv-tags" type="text" placeholder="favorito, +3 semanas" />
+          </label>
+          <label class="field">
+            <span class="field-label">Orden</span>
+            <input id="srv-order" type="number" min="1" />
+          </label>
+        </div>
+        <label class="day-toggle" style="margin:6px 0">
+          <input id="srv-active" type="checkbox" checked />
+          <span>Activo (visible para clientas)</span>
+        </label>
+        <p id="srv-error" class="form-error" hidden></p>
+        <div class="modal-footer-row">
+          <button type="submit" class="btn-primary-cherry btn-sm">Guardar servicio</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Editor de Galería -->
+  <div id="adm-gallery-modal" class="modal-backdrop" role="dialog" aria-modal="true" hidden>
+    <div class="modal-card admin-modal-card">
+      <button id="adm-gallery-close" class="modal-close" type="button" aria-label="Cerrar">×</button>
+      <form id="adm-gallery-form" class="admin-modal-body modal-scroll">
+        <span class="hand-note-sm">Lookbook</span>
+        <h3 id="adm-gallery-title" class="modal-title" style="margin-bottom:12px">Foto de diseño</h3>
+        <input id="gal-id" type="hidden" />
+        <div class="gal-editor-preview">
+          <img id="gal-preview-img" src="" alt="Vista previa" onerror="this.style.opacity='0.35'" onload="this.style.opacity='1'" />
+          <label class="field flex-1" style="margin:0">
+            <span class="field-label">Ruta local o URL pública</span>
+            <input id="gal-url" type="text" placeholder="assets/nails/foto.webp" required />
+          </label>
+        </div>
+        <div class="form-grid">
+          <label class="field">
+            <span class="field-label">Título</span>
+            <input id="gal-title" type="text" required />
+          </label>
+          <label class="field">
+            <span class="field-label">Categoría filtro</span>
+            <input id="gal-filter" type="text" list="gal-filter-list" />
+            <datalist id="gal-filter-list"></datalist>
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">Servicio base asociado</span>
+          <select id="gal-service"></select>
+        </label>
+        <div class="field">
+          <span class="field-label">Extras sugeridos</span>
+          <div id="gal-addons" class="addon-checks"></div>
+        </div>
+        <div class="form-grid">
+          <label class="field">
+            <span class="field-label">Etiqueta / Badge</span>
+            <input id="gal-badge" type="text" placeholder="TOP, NEW, ESPECIAL" />
+          </label>
+          <label class="field">
+            <span class="field-label">Color badge</span>
+            <select id="gal-badge-tone">
+              <option value="cherry">Cereza</option>
+              <option value="blush">Rosa palo</option>
+              <option value="nude">Moca</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-grid">
+          <label class="field">
+            <span class="field-label">Tags (coma)</span>
+            <input id="gal-tags" type="text" placeholder="Minimalista, Rosa" />
+          </label>
+          <label class="field">
+            <span class="field-label">Orden</span>
+            <input id="gal-order" type="number" min="1" />
+          </label>
+        </div>
+        <p id="gal-error" class="form-error" hidden></p>
+        <div class="modal-footer-row">
+          <button type="submit" class="btn-primary-cherry btn-sm">Guardar diseño</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="adapters.js"></script>
+  <script src="scheduler.js"></script>
+  <script src="admin.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
