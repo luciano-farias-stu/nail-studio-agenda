@@ -1253,3 +1253,81 @@ svg {
   line-height: 1.45;
   text-align: left;
 }
+/* ==========================================================================
+   FIX desborde horizontal en Agenda (Nombre + WhatsApp vs Ticket sticky)
+   ========================================================================== */
+.booking-layout {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr);
+  width: 100%;
+  max-width: 100%;
+}
+
+.booking-main-col {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.booking-main-col > *,
+.scrap-card,
+.booking-ticket-col,
+.ticket-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.date-strip {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.card-step-head > div,
+.ref-section,
+.ref-inputs-row,
+.ref-inputs-row .field,
+.ref-preview-box,
+.ref-preview-left > div,
+.field,
+.ticket-row strong {
+  min-width: 0;
+}
+
+.form-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.ref-preview-title,
+.ref-preview-sub,
+.ticket-row strong {
+  overflow-wrap: anywhere;
+}
+
+/* Evita que display: flex anule el atributo hidden */
+.ref-preview-box[hidden],
+.ref-banner[hidden] {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .booking-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .booking-ticket-col {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
