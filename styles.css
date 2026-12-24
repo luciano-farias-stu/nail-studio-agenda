@@ -1130,3 +1130,126 @@ body[data-sticker-density="clean"] .polaroid-card { transform: rotate(0deg) !imp
 @media (prefers-reduced-motion: reduce) {
   .amb-stk, .marquee-track, .mini-pulse { animation: none !important; }
 }
+/* ==========================================================================
+   FIX iOS Safari + Uniformidad Lookbook + Estilos Etapa 5 (MailApp + wa.me)
+   ========================================================================== */
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+header,
+main,
+section,
+.page-shell,
+.marquee-wrap {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.page-shell {
+  overflow-x: clip;
+}
+
+.marquee-wrap {
+  overflow: hidden;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+/* Mantiene parejas las fotos reales aunque vengan con distinta proporción */
+.polaroid-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+.polaroid-media .nail-photo,
+.polaroid-media .nail-svg-fallback {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Evita desborde lateral de stickers y corrige salto del corazón en móvil */
+@media (max-width: 640px) {
+  .stk-deco {
+    pointer-events: none;
+  }
+
+  .ambient-stickers {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .amb-stk {
+    display: none;
+  }
+
+  .hero-stk-cherry {
+    left: 2px;
+  }
+
+  .hero-stk-bow {
+    right: 2px;
+  }
+
+  .hero-stk-sparkle,
+  .hero-stk-polish {
+    right: 6px;
+  }
+
+  .hand-note {
+    font-size: 1.08rem;
+    line-height: 1.25;
+  }
+}
+
+/* Insignia de aviso por correo / botones de rechazo en Panel */
+.email-sent-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e1f0e6;
+  color: #2a5d3b;
+}
+
+.mini-btn-reject {
+  background: #f6ebe9;
+  border-color: #dec0ba;
+  color: #6f352e;
+}
+
+.mini-btn-reject:hover {
+  background: #593e39;
+  border-color: #593e39;
+  color: #fff;
+}
+
+.flow-info-box {
+  margin: 12px 0 14px;
+  padding: 11px 13px;
+  border-radius: 13px;
+  background: #faf5f1;
+  border: 1.5px dashed #e8c5c0;
+  color: #593e39;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  text-align: left;
+}

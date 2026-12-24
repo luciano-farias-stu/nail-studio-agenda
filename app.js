@@ -1,6 +1,6 @@
 /* ==========================================================================
    Orquestador principal: Vista Clienta (Lookbook -> Servicios -> Agenda WA),
-   PIN validado en servidor y puente hacia window.NailStudioAdmin (Etapa 4)
+   caché rápida, correo MailApp + wa.me, PIN en servidor y puente Admin
    ========================================================================== */
 (function () {
   const { createAdapter, formatCLP, uid } = window.NailStudioAdapters;
@@ -10,6 +10,9 @@
   const adapter = createAdapter("auto", {
     defaultData: window.NailStudioData.DEFAULT_STUDIO_DATA,
   });
+
+  const PUBLIC_CACHE_KEY = "nail_studio_public_cache_v1";
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   const DENSITY_ORDER = ["max", "medium", "clean"];
   const DENSITY_LABELS = {
@@ -31,6 +34,7 @@
     addonIds: [],
     referenceGalleryId: null,
     referenceUrl: "",
+    clientEmail: "",
     localPhotoName: "",
     localPhotoObjectUrl: "",
     selectedDate: "",
@@ -43,6 +47,49 @@
   let brandTapTimer = null;
   let lastWhatsAppMessage = "";
   let toastTimer = null;
+  let emailBannerTimer = null;
+
+  /* ---------- Caché pública local (solo lectura rápida; nunca guarda datos privados) ---------- */
+  function readCachedPublic() {
+    try {
+      const raw = localStorage.getItem(PUBLIC_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && parsed.tenant && Array.isArray(parsed.services) ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeCachedPublic(data) {
+    if (!data || !data.tenant) return;
+    try {
+      const safe = JSON.parse(JSON.stringify(data));
+      if (safe.tenant) {
+        delete safe.tenant.adminPin;
+        delete safe.tenant.ownerEmail;
+      }
+      safe.bookings = (safe.bookings || []).map((b) => ({
+        id: b.id,
+        date: b.date,
+        startTime: b.startTime,
+        endTime: b.endTime,
+        durationMin: b.durationMin,
+        bufferMin: b.bufferMin,
+        status: b.status,
+      }));
+      safe.manualBlocks = (safe.manualBlocks || []).map((blk) => ({
+        id: blk.id,
+        date: blk.date,
+        startTime: blk.startTime,
+        endTime: blk.endTime,
+        reason: "Ocupado",
+      }));
+      localStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify(safe));
+    } catch {
+      // ignorar si el navegador bloquea localStorage
+    }
+  }
 
   /* ---------- Utilidades ---------- */
   function escapeHtml(str) {
@@ -56,12 +103,64 @@
 
   function showToast(msg) {
     const el = document.getElementById("toast");
+    if (!el) return;
     el.textContent = msg;
     el.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       el.hidden = true;
     }, 2800);
+  }
+
+  function showAdminEmailFeedback(meta) {
+    const existing = document.getElementById("admin-email-feedback");
+    clearTimeout(emailBannerTimer);
+
+    const notified = Number(meta?.notifiedCount) || 0;
+    const warnings = Array.isArray(meta?.emailWarnings) ? meta.emailWarnings : [];
+
+    if (!meta || (notified === 0 && warnings.length === 0)) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    const adminView = document.getElementById("view-admin");
+    if (!adminView) return;
+
+    const hasWarn = warnings.length > 0;
+    const bg = hasWarn ? "#fdf1dc" : "#e1f0e6";
+    const border = hasWarn ? "#e9cf9c" : "#b8dac3";
+    const color = hasWarn ? "#7c4f14" : "#255736";
+
+    const parts = [];
+    if (notified > 0) {
+      parts.push(
+        `Correo automático enviado a ${notified} ${notified === 1 ? "clienta" : "clientas"} con su hora y total CLP.`
+      );
+    }
+    if (hasWarn) {
+      parts.push(`Aviso correo: ${warnings.join(" · ")}. Usa el botón de WhatsApp si aplica.`);
+    }
+
+    const bar = existing || document.createElement("div");
+    bar.id = "admin-email-feedback";
+    bar.style.cssText = `max-width:1120px;margin:10px auto 0;padding:10px 14px;border-radius:14px;background:${bg};border:1.5px solid ${border};color:${color};font-size:0.82rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;`;
+    bar.innerHTML = `<span>${escapeHtml(parts.join(" "))}</span><button type="button" class="chip-btn" aria-label="Cerrar aviso">✕</button>`;
+    bar.querySelector("button").addEventListener("click", () => bar.remove());
+
+    if (!existing) {
+      const anchor = adminView.querySelector(".admin-banner");
+      if (anchor && anchor.parentNode) {
+        anchor.insertAdjacentElement("afterend", bar);
+      } else {
+        adminView.prepend(bar);
+      }
+    }
+
+    emailBannerTimer = setTimeout(() => {
+      const cur = document.getElementById("admin-email-feedback");
+      if (cur) cur.remove();
+    }, 9000);
   }
 
   function updateStorageStatus() {
@@ -559,6 +658,10 @@
       ? "Link externo"
       : "—";
 
+    const emailRow = state.clientEmail
+      ? `<div class="ticket-row"><span>Confirmación a</span><strong>${escapeHtml(state.clientEmail)}</strong></div>`
+      : "";
+
     body.innerHTML = `
       <div class="ticket-row"><span>Servicio base</span><strong>${base ? escapeHtml(base.name) : "Por elegir"}</strong></div>
       <div class="ticket-row"><span>Extras</span><strong>${addons.length ? escapeHtml(addons.map((a) => a.name).join(", ")) : "Ninguno"}</strong></div>
@@ -566,10 +669,11 @@
       <div class="ticket-row"><span>Horario</span><strong>${state.selectedSlot ? `${state.selectedSlot.startTime} – ${state.selectedSlot.endTime}` : "Por elegir"}</strong></div>
       <div class="ticket-row"><span>Duración aprox.</span><strong>${durationMin ? `${durationMin} min` : "—"}</strong></div>
       <div class="ticket-row"><span>Referencia</span><strong>${escapeHtml(refSummary)}</strong></div>
+      ${emailRow}
       <div class="ticket-total"><span>Total estimado</span><strong>${formatCLP(totalPriceCLP)}</strong></div>`;
   }
 
-  /* ---------- Confirmación de Reserva + Anti-choque Servidor + WhatsApp ---------- */
+  /* ---------- Solicitud + Correo a dueña (MailApp) + WhatsApp (wa.me) ---------- */
   async function handleConfirmBooking() {
     if (bookingBusy) return;
 
@@ -585,20 +689,32 @@
       return showError("Aún no se sincroniza con la agenda real. Pulsa «Reintentar» arriba.");
     }
 
+    const emailInput = document.getElementById("input-email");
+    if (!emailInput) {
+      return showError("Falta el campo #input-email en index.html para recibir tu confirmación.");
+    }
+
     const { base, addons, totalPriceCLP, durationMin } = getSelectionSummary();
     const clientName = document.getElementById("input-name").value.trim();
     const rawPhone = document.getElementById("input-phone").value.trim();
+    const clientEmail = emailInput.value.trim().toLowerCase();
     const notes = document.getElementById("input-notes").value.trim();
     const refUrl = document.getElementById("input-ref-url").value.trim();
+
     state.referenceUrl = refUrl;
+    state.clientEmail = clientEmail;
 
     if (!base) return showError("Elige primero un servicio base (Polygel o Permanente).");
     if (!state.selectedDate || !state.selectedSlot) {
       return showError("Selecciona una fecha y un bloque horario disponible.");
     }
-    if (clientName.length < 2) return showError("Ingresa tu nombre para registrar la reserva.");
+    if (clientName.length < 2) return showError("Ingresa tu nombre para registrar la solicitud.");
     if (!Sch.isValidChilePhone(rawPhone)) {
       return showError("Ingresa un número de WhatsApp válido (ej. +56 9 1234 5678).");
+    }
+    if (!EMAIL_REGEX.test(clientEmail)) {
+      emailInput.focus();
+      return showError("Ingresa un correo electrónico válido para recibir tu confirmación.");
     }
 
     const freshSlots = Sch.getAvailableSlots(db, state.selectedDate, durationMin);
@@ -622,6 +738,7 @@
       bufferMin: db.scheduleConfig.bufferMinutes ?? 15,
       clientName,
       clientPhone: Sch.normalizePhoneDigits(rawPhone),
+      clientEmail,
       baseServiceId: base.id,
       baseServiceName: base.name,
       addonIds: addons.map((a) => a.id),
@@ -640,23 +757,24 @@
     bookingBusy = true;
     confirmBtn.disabled = true;
     stickyBtn.disabled = true;
-    confirmBtn.textContent = "Reservando bloque...";
+    confirmBtn.textContent = "Enviando solicitud...";
 
-    let savedBooking;
+    let result;
     try {
-      const result = await adapter.createBooking(newBooking);
-      savedBooking = result.booking;
+      result = await adapter.createBooking(newBooking);
       db = result.data;
+      writeCachedPublic(db);
     } catch (err) {
       if (err.latestData) {
         db = err.latestData;
+        writeCachedPublic(db);
         state.selectedSlot = null;
         syncUI();
       } else if (err.code === "SLOT_TAKEN") {
         state.selectedSlot = null;
         await reloadPublicData(false);
       }
-      return showError(err.message || "No se pudo guardar la reserva.");
+      return showError(err.message || "No se pudo guardar la solicitud.");
     } finally {
       bookingBusy = false;
       confirmBtn.disabled = false;
@@ -664,28 +782,43 @@
       confirmBtn.innerHTML = originalBtnHTML;
     }
 
-    const waMessage = Sch.buildWhatsAppMessage({
+    const savedBooking = result.booking;
+    let waMessage = Sch.buildWhatsAppMessage({
       tenant: db.tenant,
       booking: savedBooking,
       referenceLabel,
       hasLocalPhoto: hadLocalPhoto,
     });
+    if (savedBooking.clientEmail && !waMessage.includes(savedBooking.clientEmail)) {
+      waMessage += `\n• Correo para confirmación: ${savedBooking.clientEmail}`;
+    }
     const waUrl = Sch.buildWhatsAppUrl(db.tenant.whatsappNumber, waMessage);
     lastWhatsAppMessage = waMessage;
+
+    const ownerMailLine =
+      adapter.mode === "gas"
+        ? result.ownerNotified
+          ? "Ya le avisamos por correo al estudio. "
+          : "Toca el botón verde de abajo para asegurarte de avisar por WhatsApp. "
+        : "";
 
     document.getElementById("success-summary").innerHTML = `
       <strong>${escapeHtml(savedBooking.baseServiceName)}</strong>${savedBooking.addonNames.length ? " + " + escapeHtml(savedBooking.addonNames.join(", ")) : ""}<br/>
       ${escapeHtml(Sch.formatDateLongES(savedBooking.date))} · <strong>${savedBooking.startTime} – ${savedBooking.endTime}</strong><br/>
-      Total estimado: <strong>${formatCLP(savedBooking.totalPriceCLP)}</strong> · Código: <code>${escapeHtml(savedBooking.id)}</code>`;
+      Total a pagar estimado: <strong>${formatCLP(savedBooking.totalPriceCLP)}</strong> · Código: <code>${escapeHtml(savedBooking.id)}</code>
+      <div class="flow-info-box">
+        <strong>¿Qué sigue?</strong><br/>
+        1. Tu bloque quedó retenido como <strong>Pendiente</strong>. ${escapeHtml(ownerMailLine)}<br/>
+        2. Envía el mensaje por <strong>WhatsApp</strong> abajo para notificar directo a la manicurista.<br/>
+        3. Apenas confirme o rechace tu hora, te llegará un <strong>correo a ${escapeHtml(savedBooking.clientEmail)}</strong> con la confirmación, el horario y el total a pagar.
+      </div>`;
     document.getElementById("success-wa-link").href = waUrl;
     document.getElementById("success-modal").hidden = false;
 
-    // En iPhone/Safari tras una llamada async el navegador puede bloquear el popup;
-    // el botón verde en el modal siempre abre WhatsApp con 1 toque.
     try {
       window.open(waUrl, "_blank", "noopener");
     } catch {
-      // ignorar
+      // iPhone/Safari puede bloquear el popup automático; el botón verde siempre queda disponible
     }
 
     state.selectedSlot = null;
@@ -716,7 +849,7 @@
     if (activeTab === "booking" && base && state.selectedSlot) {
       kicker.innerHTML = `<span class="cherry-dot"></span> Paso 3 de 3 · Listo`;
       summary.textContent = `${state.selectedDate} · ${state.selectedSlot.startTime} · ${formatCLP(totalPriceCLP)}`;
-      cta.textContent = "Confirmar WhatsApp";
+      cta.textContent = "Solicitar hora";
       cta.onclick = handleConfirmBooking;
     } else if (base) {
       kicker.innerHTML = `<span class="cherry-dot"></span> ${formatCLP(totalPriceCLP)} · ${durationMin} min`;
@@ -893,6 +1026,7 @@
     document.getElementById("view-client").classList.toggle("is-active", !isAdmin);
     document.getElementById("view-admin").classList.toggle("is-active", isAdmin);
     document.getElementById("sticky-bar").style.display = isAdmin ? "none" : "block";
+    if (!isAdmin) showAdminEmailFeedback(null);
     if (isAdmin && Admin) Admin.render();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -901,6 +1035,7 @@
     try {
       if (adapter.mode === "gas" && notify) showToast("Sincronizando agenda...");
       db = await adapter.load();
+      writeCachedPublic(db);
       remoteReady = true;
       showConnectionBanner("");
       applyTheme();
@@ -966,6 +1101,7 @@
     document.getElementById("btn-admin-logout").addEventListener("click", async () => {
       adminUnlocked = false;
       adapter.clearAdminSession();
+      showAdminEmailFeedback(null);
       setMode("client");
       await reloadPublicData(false);
       showToast("Panel bloqueado ✓");
@@ -977,6 +1113,7 @@
       db.tenant.theme.stickerDensity = next;
       try {
         db = await adapter.save(db);
+        writeCachedPublic(db);
         applyTheme();
         const sel = document.getElementById("set-density");
         if (sel) sel.value = next;
@@ -990,6 +1127,7 @@
       if (!confirm("¿Restaurar todos los datos demo? Se perderán cambios no exportados.")) return;
       try {
         db = await adapter.reset();
+        writeCachedPublic(db);
         state.baseServiceId = null;
         state.addonIds = [];
         state.referenceGalleryId = null;
@@ -1002,6 +1140,14 @@
         showToast(err.message || "Error al restaurar datos.");
       }
     });
+
+    const emailInput = document.getElementById("input-email");
+    if (emailInput) {
+      emailInput.addEventListener("input", (e) => {
+        state.clientEmail = e.target.value.trim().toLowerCase();
+        renderTicket();
+      });
+    }
 
     document.getElementById("input-ref-url").addEventListener("input", (e) => {
       state.referenceUrl = e.target.value.trim();
@@ -1086,8 +1232,10 @@
   }
 
   async function init() {
-    // Render rápido con defaults mientras responde Google Sheets
-    db = JSON.parse(JSON.stringify(window.NailStudioData.DEFAULT_STUDIO_DATA));
+    // Render instantáneo con caché local mientras responde Google Sheets en segundo plano
+    db =
+      readCachedPublic() ||
+      JSON.parse(JSON.stringify(window.NailStudioData.DEFAULT_STUDIO_DATA));
     applyTheme();
     syncUI();
 
@@ -1096,10 +1244,14 @@
         getDb: () => db,
         saveDb: async (nextDb) => {
           db = await adapter.save(nextDb);
+          writeCachedPublic(db);
           updateStorageStatus();
+          const meta = adapter.getLastSaveMeta ? adapter.getLastSaveMeta() : null;
+          showAdminEmailFeedback(meta);
         },
         importJson: async (text) => {
           db = await adapter.importJson(text);
+          writeCachedPublic(db);
           applyTheme();
           syncUI();
           updateStorageStatus();

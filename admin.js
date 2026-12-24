@@ -1,13 +1,14 @@
 /* ==========================================================================
-   Etapa 3: Panel Manicurista completo
-   Agenda Día/Semana, Estados, Plantillas WhatsApp, Bloqueos, Cita Manual,
-   Ingresos desglosados, Editor Catálogo/Galería y Ajustes sin tocar código
+   Panel Manicurista completo (Etapa 5: MailApp + wa.me + Anti-choques)
+   Agenda Día/Semana, Estados, Correo enviado, Rechazo rápido, Plantillas WA,
+   Bloqueos, Cita Manual, Ingresos, Editor Catálogo/Galería y Ajustes
    ========================================================================== */
 window.NailStudioAdmin = (function () {
   const { formatCLP, uid, todayISO } = window.NailStudioAdapters;
   const Sch = window.NailStudioScheduler;
 
   const STATUS_LIST = ["Pendiente", "Confirmada", "Completada", "Cancelada"];
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const DAY_ORDER = [
     { key: "1", label: "Lunes" },
     { key: "2", label: "Martes" },
@@ -23,6 +24,7 @@ window.NailStudioAdmin = (function () {
 
   let ctx = null;
   let initialized = false;
+  let isSaving = false;
 
   const ui = {
     subTab: "agenda",
@@ -82,10 +84,20 @@ window.NailStudioAdmin = (function () {
   }
 
   async function persist(message) {
-    const db = getDb();
-    await ctx.saveDb(db);
-    ctx.onDataChange();
-    if (message) ctx.showToast(message);
+    if (isSaving) return false;
+    isSaving = true;
+    try {
+      const db = getDb();
+      await ctx.saveDb(db);
+      ctx.onDataChange();
+      if (message) ctx.showToast(message);
+      return true;
+    } catch (err) {
+      ctx.showToast(err?.message || "No se pudo guardar en el servidor.");
+      return false;
+    } finally {
+      isSaving = false;
+    }
   }
 
   function getCategoryById(id) {
@@ -108,6 +120,116 @@ window.NailStudioAdmin = (function () {
       const be = Sch.parseTimeToMin(b.endTime);
       return startMin < be && endMin > bs;
     });
+  }
+
+  function formatNotifiedBadge(b) {
+    const st = String(b.lastNotifiedStatus || "").trim();
+    if (!st) return "";
+    let title = "Correo automático enviado";
+    if (b.clientNotifiedAt) {
+      const dt = new Date(b.clientNotifiedAt);
+      if (!isNaN(dt.getTime())) {
+        title = `Enviado el ${dt.toLocaleString("es-CL", {
+          dateStyle: "short",
+          timeStyle: "short",
+        })}`;
+      }
+    }
+    const text =
+      st === "Confirmada"
+        ? "Correo enviado · Confirmada ✓"
+        : st === "Cancelada"
+        ? "Correo enviado · Rechazo ✓"
+        : "Correo enviado ✓";
+    return `<span class="email-sent-badge" title="${esc(title)}">${esc(text)}</span>`;
+  }
+
+  function findFieldWrapper(inputEl) {
+    if (!inputEl) return null;
+    const node = inputEl.parentElement;
+    if (!node || node.tagName === "FORM") return null;
+    if (node.querySelectorAll("input, select, textarea").length === 1) {
+      return node;
+    }
+    return null;
+  }
+
+  function createSiblingField(anchorWrap, id, labelText, inputAttrs) {
+    const tag = anchorWrap ? anchorWrap.tagName.toLowerCase() : "div";
+    const wrap = document.createElement(tag);
+    if (anchorWrap && anchorWrap.className) wrap.className = anchorWrap.className;
+    if (tag === "label") {
+      wrap.setAttribute("for", id);
+      wrap.innerHTML = `<span>${esc(labelText)}</span><input id="${esc(id)}" ${inputAttrs} />`;
+    } else {
+      wrap.innerHTML = `<label for="${esc(id)}">${esc(labelText)}</label><input id="${esc(id)}" ${inputAttrs} />`;
+    }
+    return wrap;
+  }
+
+  function ensureNotificationSettingsFields() {
+    const form = document.getElementById("settings-brand-form");
+    if (!form) return;
+
+    const waInput = document.getElementById("set-wa-number");
+    const waWrap = findFieldWrapper(waInput);
+
+    if (!document.getElementById("set-owner-email")) {
+      const emailField = createSiblingField(
+        waWrap,
+        "set-owner-email",
+        "Correo de la dueña (recibe avisos y botones Confirmar / Rechazar)",
+        'type="email" inputmode="email" placeholder="tu.pareja@gmail.com"'
+      );
+      if (waWrap) {
+        waWrap.insertAdjacentElement("afterend", emailField);
+      } else {
+        const submitBtn = form.querySelector('button[type="submit"]');
+        form.insertBefore(emailField, submitBtn || null);
+      }
+    }
+
+    if (!document.getElementById("set-public-site-url")) {
+      const emailWrap = findFieldWrapper(document.getElementById("set-owner-email")) || waWrap;
+      const urlField = createSiblingField(
+        emailWrap,
+        "set-public-site-url",
+        "URL pública de tu web (botón «Elegir otro horario» en rechazos)",
+        'type="url" inputmode="url" placeholder="https://tu-usuario.github.io/tu-repo/"'
+      );
+      if (emailWrap) {
+        emailWrap.insertAdjacentElement("afterend", urlField);
+      } else {
+        const submitBtn = form.querySelector('button[type="submit"]');
+        form.insertBefore(urlField, submitBtn || null);
+      }
+    }
+  }
+
+  function ensureManualBookingEmailField() {
+    if (document.getElementById("mb-email")) return;
+    const phoneInput = document.getElementById("mb-phone");
+    const phoneWrap = findFieldWrapper(phoneInput);
+    if (!phoneWrap) return;
+
+    const emailField = createSiblingField(
+      phoneWrap,
+      "mb-email",
+      "Correo clienta (opcional, para avisos MailApp)",
+      'type="email" inputmode="email" placeholder="clienta@gmail.com"'
+    );
+    phoneWrap.insertAdjacentElement("afterend", emailField);
+  }
+
+  function confirmStatusChangeIfCancel(booking, nextStatus) {
+    if (nextStatus !== "Cancelada" || booking.status === "Cancelada") return true;
+    const isReject = booking.status === "Pendiente";
+    const mailNote = booking.clientEmail
+      ? `\n\nSe enviará un correo automático de rechazo/cancelación a ${booking.clientEmail}.`
+      : "\n\n(Esta cita no tiene correo registrado; recuerda avisarle por WhatsApp).";
+    return confirm(
+      `¿${isReject ? "Rechazar" : "Cancelar"} la cita de ${booking.clientName} (${booking.date} ${booking.startTime})? Se liberará ese bloque para otras clientas.${mailNote}`
+    );
   }
 
   /* ---------- KPI Ribbon superior ---------- */
@@ -149,13 +271,24 @@ window.NailStudioAdmin = (function () {
     const statusKey = String(b.status || "Pendiente").toLowerCase();
     const extrasTxt = b.addonNames?.length ? ` + ${b.addonNames.join(", ")}` : "";
     const hasRef = Boolean(b.referenceGalleryId || b.referenceUrl || b.notes);
+    const notifiedBadge = formatNotifiedBadge(b);
 
     let quickAdvance = "";
     if (b.status === "Pendiente") {
-      quickAdvance = `<button type="button" class="mini-btn mini-btn-ok" data-adm-action="set-status" data-id="${esc(b.id)}" data-status="Confirmada">✓ Confirmar</button>`;
+      quickAdvance = `
+        <button type="button" class="mini-btn mini-btn-ok" data-adm-action="set-status" data-id="${esc(b.id)}" data-status="Confirmada">✓ Confirmar</button>
+        <button type="button" class="mini-btn mini-btn-reject" data-adm-action="reject-booking" data-id="${esc(b.id)}">✕ Rechazar</button>`;
     } else if (b.status === "Confirmada") {
-      quickAdvance = `<button type="button" class="mini-btn mini-btn-done" data-adm-action="set-status" data-id="${esc(b.id)}" data-status="Completada">✓ Completar</button>`;
+      quickAdvance = `
+        <button type="button" class="mini-btn mini-btn-done" data-adm-action="set-status" data-id="${esc(b.id)}" data-status="Completada">✓ Completar</button>
+        <button type="button" class="mini-btn mini-btn-reject" data-adm-action="reject-booking" data-id="${esc(b.id)}">✕ Cancelar</button>`;
     }
+
+    const emailLine = b.clientEmail
+      ? `<div class="agenda-email" style="font-size:0.74rem;color:var(--cocoa-soft);margin-top:2px;overflow-wrap:anywhere;">${esc(b.clientEmail)}</div>`
+      : b.status === "Pendiente"
+      ? `<div class="agenda-email" style="font-size:0.72rem;color:var(--cocoa-soft);margin-top:2px;opacity:0.75;">(sin correo registrado)</div>`
+      : "";
 
     return `
       <article class="agenda-card status-${esc(statusKey)}">
@@ -165,14 +298,16 @@ window.NailStudioAdmin = (function () {
             <span class="agenda-duration">${showDate ? esc(b.date) + " · " : ""}${Number(b.durationMin) || 0} min</span>
           </div>
 
-          <div class="agenda-info">
-            <div class="agenda-client">
+          <div class="agenda-info" style="min-width:0;">
+            <div class="agenda-client" style="flex-wrap:wrap;">
               <span>${esc(b.clientName)}</span>
               <span class="agenda-phone">${esc(Sch.formatChilePhoneDisplay(b.clientPhone))}</span>
             </div>
-            <div class="agenda-service">
+            ${emailLine}
+            <div class="agenda-service" style="margin-top:3px;">
               <strong>${esc(b.baseServiceName)}</strong>${esc(extrasTxt)}
             </div>
+            ${notifiedBadge ? `<div style="margin-top:5px;">${notifiedBadge}</div>` : ""}
           </div>
 
           <div class="agenda-price-col">
@@ -189,7 +324,7 @@ window.NailStudioAdmin = (function () {
           </div>
         </div>
 
-        <div class="agenda-actions">
+        <div class="agenda-actions" style="flex-wrap:wrap;">
           ${quickAdvance}
           <button type="button" class="mini-btn mini-btn-wa" data-adm-action="open-wa" data-id="${esc(b.id)}">
             WhatsApp
@@ -361,7 +496,6 @@ window.NailStudioAdmin = (function () {
         <div class="kpi-value">${completed.length} <span style="font-size:0.85rem;font-family:var(--font-sans);color:var(--cocoa-soft)">(${formatCLP(avgTicket)})</span></div>
       </div>`;
 
-    // Desglose por categoría proporcional al monto histórico real de cada cita
     const catTotals = {};
     db.categories.forEach((c) => {
       catTotals[c.id] = { name: c.name, total: 0 };
@@ -424,8 +558,10 @@ window.NailStudioAdmin = (function () {
           .join("")
       : `<div class="empty-state-box">Marca citas como <strong>Completada</strong> para ver el desglose.</div>`;
 
-    // Desglose por estado
-    const maxCount = Math.max(1, ...STATUS_LIST.map((s) => monthBookings.filter((b) => b.status === s).length));
+    const maxCount = Math.max(
+      1,
+      ...STATUS_LIST.map((s) => monthBookings.filter((b) => b.status === s).length)
+    );
     const statusFillMap = {
       Completada: "fill-green",
       Confirmada: "",
@@ -447,7 +583,6 @@ window.NailStudioAdmin = (function () {
         </div>`;
     }).join("");
 
-    // Historial completado
     const sortedDone = [...completed].sort((a, b) =>
       `${b.date} ${b.startTime}`.localeCompare(`${a.date} ${a.startTime}`)
     );
@@ -475,7 +610,6 @@ window.NailStudioAdmin = (function () {
     document.getElementById("catalog-services-view").hidden = ui.catalogSub !== "services";
     document.getElementById("catalog-gallery-view").hidden = ui.catalogSub !== "gallery";
 
-    // Servicios
     const sortedCats = [...db.categories].sort((a, b) => a.order - b.order);
     document.getElementById("admin-services-list").innerHTML = sortedCats
       .map((cat) => {
@@ -522,7 +656,6 @@ window.NailStudioAdmin = (function () {
       })
       .join("");
 
-    // Galería
     const sortedGal = [...db.gallery].sort((a, b) => a.order - b.order);
     document.getElementById("admin-gallery-list").innerHTML = sortedGal.length
       ? sortedGal
@@ -536,7 +669,7 @@ window.NailStudioAdmin = (function () {
                   <div>
                     <div class="cat-item-title">${esc(g.title)} ${g.badge ? `<span class="tiny-tag">${esc(g.badge)}</span>` : ""}</div>
                     <div class="cat-item-meta">${esc(g.filterCat)} · ${base ? esc(base.name) : "Sin base"}${extrasCount ? ` + ${extrasCount} extra(s)` : ""} · Orden ${g.order}</div>
-                    <div class="cat-item-meta" style="font-family:monospace;font-size:0.7rem">${esc(g.url)}</div>
+                    <div class="cat-item-meta" style="font-family:monospace;font-size:0.7rem;overflow-wrap:anywhere;">${esc(g.url)}</div>
                   </div>
                 </div>
                 <div class="cat-item-actions">
@@ -555,6 +688,8 @@ window.NailStudioAdmin = (function () {
 
   /* ---------- AJUSTES ---------- */
   function renderSettings() {
+    ensureNotificationSettingsFields();
+
     const db = getDb();
     const cfg = db.scheduleConfig;
     const t = db.tenant;
@@ -597,6 +732,12 @@ window.NailStudioAdmin = (function () {
     document.getElementById("set-address").value = t.address || "";
     document.getElementById("set-instagram").value = t.instagram || "";
     document.getElementById("set-wa-number").value = t.whatsappNumber || "";
+
+    const ownerEmailEl = document.getElementById("set-owner-email");
+    if (ownerEmailEl) ownerEmailEl.value = t.ownerEmail || "";
+    const publicUrlEl = document.getElementById("set-public-site-url");
+    if (publicUrlEl) publicUrlEl.value = t.publicSiteUrl || "";
+
     document.getElementById("set-density").value = t.theme?.stickerDensity || "max";
     document.getElementById("set-cherry-color").value = t.theme?.accentCherry || "#B81D3A";
     document.getElementById("set-gas-endpoint").value = t.gasEndpoint || "";
@@ -644,6 +785,8 @@ window.NailStudioAdmin = (function () {
   }
 
   function openManualBookingModal() {
+    ensureManualBookingEmailField();
+
     const db = getDb();
     const bases = db.services.filter((s) => s.active && !s.isAddon).sort((a, b) => a.order - b.order);
     const addons = db.services.filter((s) => s.active && s.isAddon).sort((a, b) => a.order - b.order);
@@ -655,6 +798,8 @@ window.NailStudioAdmin = (function () {
 
     document.getElementById("mb-name").value = "";
     document.getElementById("mb-phone").value = "";
+    const mbEmail = document.getElementById("mb-email");
+    if (mbEmail) mbEmail.value = "";
     document.getElementById("mb-date").value = ui.agendaDate || todayISO();
     document.getElementById("mb-start").value = "10:00";
     document.getElementById("mb-status").value = "Confirmada";
@@ -706,8 +851,12 @@ window.NailStudioAdmin = (function () {
     if (!b) return;
     const refGal = b.referenceGalleryId ? getGalleryById(b.referenceGalleryId) : null;
     const safeExt = safeUrl(b.referenceUrl);
+    const notifiedBadge = formatNotifiedBadge(b);
 
-    let html = `<p style="margin:0 0 10px;font-size:0.86rem"><strong>${esc(b.clientName)}</strong> · ${esc(b.date)} (${esc(b.startTime)}–${esc(b.endTime)})</p>`;
+    let html = `<p style="margin:0 0 8px;font-size:0.86rem"><strong>${esc(b.clientName)}</strong> · ${esc(b.date)} (${esc(b.startTime)}–${esc(b.endTime)})</p>`;
+    if (b.clientEmail || notifiedBadge) {
+      html += `<div style="margin:0 0 10px;font-size:0.8rem;color:var(--cocoa-soft);display:flex;flex-wrap:wrap;align-items:center;gap:6px;overflow-wrap:anywhere;">${b.clientEmail ? `<span>${esc(b.clientEmail)}</span>` : ""}${notifiedBadge}</div>`;
+    }
     if (refGal) {
       html += `
         <div class="ref-preview-box" style="margin-bottom:10px">
@@ -739,11 +888,19 @@ window.NailStudioAdmin = (function () {
     const fechaLarga = Sch.formatDateLongES(b.date);
     const totalFmt = formatCLP(b.totalPriceCLP);
     const extrasTxt = b.addonNames?.length ? ` + ${b.addonNames.join(", ")}` : "";
+    const addressLine = db.tenant.address ? `\n• Ubicación: ${db.tenant.address}` : "";
+    const rebookLine = db.tenant.publicSiteUrl
+      ? `\n\nPuedes elegir otro horario disponible aquí: ${db.tenant.publicSiteUrl}`
+      : "";
 
     const templates = [
       {
         label: "Confirmar hora",
-        text: `¡Hola ${b.clientName}! Tu cita en *${brand}* quedó *confirmada*:\n• Fecha: ${fechaLarga}\n• Horario: ${b.startTime} – ${b.endTime}\n• Servicio: ${b.baseServiceName}${extrasTxt}\n• Total estimado: ${totalFmt}\n\n¡Nos vemos!`,
+        text: `¡Hola ${b.clientName}! Tu cita en *${brand}* quedó *confirmada*:\n• Fecha: ${fechaLarga}\n• Horario: ${b.startTime} – ${b.endTime}\n• Servicio: ${b.baseServiceName}${extrasTxt}\n• Total a pagar: ${totalFmt}${addressLine}\n\n¡Nos vemos!`,
+      },
+      {
+        label: "Rechazar / Ofrecer otra hora",
+        text: `¡Hola ${b.clientName}! Sobre tu solicitud en *${brand}* del ${fechaLarga} a las ${b.startTime} (${b.baseServiceName}${extrasTxt}), lamentablemente ese bloque no pudo confirmarse. ¿Te acomoda que busquemos otro horario?${rebookLine}`,
       },
       {
         label: "Recordatorio 24h",
@@ -861,7 +1018,6 @@ window.NailStudioAdmin = (function () {
 
   /* ---------- Eventos del Panel ---------- */
   function bindEvents() {
-    // Sub-pestañas del panel
     document.getElementById("admin-tabs").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-admin-tab]");
       if (!btn) return;
@@ -869,7 +1025,6 @@ window.NailStudioAdmin = (function () {
       render();
     });
 
-    // Controles Agenda
     document.getElementById("agenda-mode-day").addEventListener("click", () => {
       ui.agendaMode = "day";
       renderAgenda();
@@ -906,18 +1061,28 @@ window.NailStudioAdmin = (function () {
     document.getElementById("btn-open-block-modal").addEventListener("click", openBlockModal);
     document.getElementById("btn-open-manual-booking").addEventListener("click", openManualBookingModal);
 
-    // Delegación de cambios de estado en Agenda
+    // Cambio de estado desde selector
     document.getElementById("agenda-list").addEventListener("change", async (e) => {
       const sel = e.target.closest("[data-adm-status-select]");
       if (!sel) return;
       const b = getDb().bookings.find((x) => x.id === sel.dataset.admStatusSelect);
       if (!b) return;
-      b.status = sel.value;
-      await persist(`Estado actualizado: ${b.status}`);
+
+      const prevStatus = b.status;
+      const nextStatus = sel.value;
+      if (!confirmStatusChangeIfCancel(b, nextStatus)) {
+        sel.value = prevStatus;
+        return;
+      }
+
+      b.status = nextStatus;
+      ctx.showToast("Guardando estado...");
+      const ok = await persist(`Estado actualizado: ${b.status}`);
+      if (!ok) b.status = prevStatus;
       render();
     });
 
-    // Delegación de acciones en Agenda y Catálogo
+    // Acciones en Agenda y Catálogo
     document.getElementById("view-admin").addEventListener("click", async (e) => {
       const btn = e.target.closest("[data-adm-action]");
       if (!btn) return;
@@ -928,8 +1093,34 @@ window.NailStudioAdmin = (function () {
       if (action === "set-status") {
         const b = db.bookings.find((x) => x.id === id);
         if (!b) return;
-        b.status = btn.dataset.status;
-        await persist(`Cita marcada como ${b.status} ✓`);
+        const prevStatus = b.status;
+        const nextStatus = btn.dataset.status;
+        if (!confirmStatusChangeIfCancel(b, nextStatus)) return;
+        b.status = nextStatus;
+        btn.disabled = true;
+        ctx.showToast("Guardando...");
+        const ok = await persist(`Cita marcada como ${b.status} ✓`);
+        if (!ok) {
+          b.status = prevStatus;
+          btn.disabled = false;
+        }
+        render();
+      } else if (action === "reject-booking") {
+        const b = db.bookings.find((x) => x.id === id);
+        if (!b) return;
+        if (!confirmStatusChangeIfCancel(b, "Cancelada")) return;
+        const prevStatus = b.status;
+        const wasPending = prevStatus === "Pendiente";
+        b.status = "Cancelada";
+        btn.disabled = true;
+        ctx.showToast(wasPending ? "Rechazando cita..." : "Cancelando cita...");
+        const ok = await persist(
+          wasPending ? "Cita rechazada y bloque liberado ✓" : "Cita cancelada y bloque liberado ✓"
+        );
+        if (!ok) {
+          b.status = prevStatus;
+          btn.disabled = false;
+        }
         render();
       } else if (action === "open-wa") {
         openWaModal(id);
@@ -938,35 +1129,45 @@ window.NailStudioAdmin = (function () {
       } else if (action === "del-booking") {
         const b = db.bookings.find((x) => x.id === id);
         if (!b || !confirm(`¿Eliminar definitivamente la cita de ${b.clientName}?`)) return;
+        const prevBookings = [...db.bookings];
         db.bookings = db.bookings.filter((x) => x.id !== id);
-        await persist("Cita eliminada");
+        const ok = await persist("Cita eliminada");
+        if (!ok) db.bookings = prevBookings;
         render();
       } else if (action === "del-block") {
         if (!confirm("¿Quitar este bloqueo de horario?")) return;
+        const prevBlocks = [...db.manualBlocks];
         db.manualBlocks = db.manualBlocks.filter((x) => x.id !== id);
-        await persist("Bloqueo eliminado ✓");
+        const ok = await persist("Bloqueo eliminado ✓");
+        if (!ok) db.manualBlocks = prevBlocks;
         render();
       } else if (action === "toggle-srv") {
         const s = getServiceById(id);
         if (!s) return;
+        const prevActive = s.active;
         s.active = !s.active;
-        await persist(s.active ? "Servicio activado ✓" : "Servicio ocultado");
+        const ok = await persist(s.active ? "Servicio activado ✓" : "Servicio ocultado");
+        if (!ok) s.active = prevActive;
         renderCatalog();
       } else if (action === "edit-srv") {
         openServiceModal(id);
       } else if (action === "del-srv") {
         const s = getServiceById(id);
         if (!s || !confirm(`¿Eliminar "${s.name}" del catálogo? (No altera ingresos pasados)`)) return;
+        const prevServices = [...db.services];
         db.services = db.services.filter((x) => x.id !== id);
-        await persist("Servicio eliminado");
+        const ok = await persist("Servicio eliminado");
+        if (!ok) db.services = prevServices;
         renderCatalog();
       } else if (action === "edit-gal") {
         openGalleryModal(id);
       } else if (action === "del-gal") {
         const g = getGalleryById(id);
         if (!g || !confirm(`¿Quitar "${g.title}" del Lookbook?`)) return;
+        const prevGal = [...db.gallery];
         db.gallery = db.gallery.filter((x) => x.id !== id);
-        await persist("Foto quitada del Lookbook");
+        const ok = await persist("Foto quitada del Lookbook");
+        if (!ok) db.gallery = prevGal;
         renderCatalog();
       }
     });
@@ -1013,14 +1214,20 @@ window.NailStudioAdmin = (function () {
         if (!confirm("Este tramo se cruza con una reserva activa existente. ¿Bloquear igual?")) return;
       }
 
-      getDb().manualBlocks.push({ id: uid("blk"), date, startTime, endTime, reason });
+      const db = getDb();
+      const newBlock = { id: uid("blk"), date, startTime, endTime, reason };
+      db.manualBlocks.push(newBlock);
+      const ok = await persist("Horario bloqueado ✓");
+      if (!ok) {
+        db.manualBlocks = db.manualBlocks.filter((x) => x.id !== newBlock.id);
+        return;
+      }
       ui.agendaDate = date;
-      await persist("Horario bloqueado ✓");
       closeAllModals();
       render();
     });
 
-    // Cita Manual (cálculo vivo + guardado)
+    // Cita Manual
     document.getElementById("mb-service").addEventListener("change", recalcManualBooking);
     document.getElementById("mb-addons").addEventListener("change", recalcManualBooking);
     document.getElementById("mb-start").addEventListener("change", recalcManualBooking);
@@ -1035,6 +1242,9 @@ window.NailStudioAdmin = (function () {
 
       const clientName = document.getElementById("mb-name").value.trim();
       const rawPhone = document.getElementById("mb-phone").value.trim();
+      const clientEmail = String(document.getElementById("mb-email")?.value || "")
+        .trim()
+        .toLowerCase();
       const base = getServiceById(document.getElementById("mb-service").value);
       const addons = Array.from(document.querySelectorAll("#mb-addons input:checked"))
         .map((inp) => getServiceById(inp.value))
@@ -1047,6 +1257,11 @@ window.NailStudioAdmin = (function () {
 
       if (clientName.length < 2) {
         errEl.textContent = "Ingresa el nombre de la clienta.";
+        errEl.hidden = false;
+        return;
+      }
+      if (clientEmail && !EMAIL_REGEX.test(clientEmail)) {
+        errEl.textContent = "El correo de la clienta no tiene un formato válido.";
         errEl.hidden = false;
         return;
       }
@@ -1065,16 +1280,18 @@ window.NailStudioAdmin = (function () {
         if (!confirm("Esta cita se superpone con otra reserva activa. ¿Guardarla igual?")) return;
       }
 
-      getDb().bookings.push({
+      const db = getDb();
+      const newBooking = {
         id: uid("man"),
         createdAt: new Date().toISOString(),
         date,
         startTime,
         endTime,
         durationMin,
-        bufferMin: getDb().scheduleConfig.bufferMinutes ?? 15,
+        bufferMin: db.scheduleConfig.bufferMinutes ?? 15,
         clientName,
         clientPhone: Sch.normalizePhoneDigits(rawPhone),
+        clientEmail,
         baseServiceId: base.id,
         baseServiceName: base.name,
         addonIds: addons.map((a) => a.id),
@@ -1085,10 +1302,15 @@ window.NailStudioAdmin = (function () {
         totalPriceCLP,
         status,
         whatsappSent: false,
-      });
+      };
+      db.bookings.push(newBooking);
 
+      const ok = await persist("Cita manual guardada ✓");
+      if (!ok) {
+        db.bookings = db.bookings.filter((x) => x.id !== newBooking.id);
+        return;
+      }
       ui.agendaDate = date;
-      await persist("Cita manual guardada ✓");
       closeAllModals();
       render();
     });
@@ -1151,6 +1373,7 @@ window.NailStudioAdmin = (function () {
         active,
       };
 
+      const prevServices = JSON.parse(JSON.stringify(db.services));
       if (id) {
         const existing = getServiceById(id);
         if (existing) Object.assign(existing, payload);
@@ -1158,7 +1381,11 @@ window.NailStudioAdmin = (function () {
         db.services.push({ id: uid(payload.isAddon ? "ext" : "srv"), ...payload });
       }
 
-      await persist(id ? "Servicio actualizado ✓" : "Servicio creado ✓");
+      const ok = await persist(id ? "Servicio actualizado ✓" : "Servicio creado ✓");
+      if (!ok) {
+        db.services = prevServices;
+        return;
+      }
       closeAllModals();
       renderCatalog();
     });
@@ -1198,6 +1425,7 @@ window.NailStudioAdmin = (function () {
         return;
       }
 
+      const prevGallery = JSON.parse(JSON.stringify(db.gallery));
       if (id) {
         const existing = getGalleryById(id);
         if (existing) {
@@ -1223,7 +1451,11 @@ window.NailStudioAdmin = (function () {
         });
       }
 
-      await persist(id ? "Diseño actualizado ✓" : "Foto agregada al Lookbook ✓");
+      const ok = await persist(id ? "Diseño actualizado ✓" : "Foto agregada al Lookbook ✓");
+      if (!ok) {
+        db.gallery = prevGallery;
+        return;
+      }
       closeAllModals();
       renderCatalog();
     });
@@ -1266,16 +1498,18 @@ window.NailStudioAdmin = (function () {
         newWeekly[key] = { open, ranges };
       }
 
+      const prevSchedule = JSON.parse(JSON.stringify(db.scheduleConfig));
       db.scheduleConfig.slotStepMinutes = Math.max(10, Number(document.getElementById("set-step").value) || 30);
       db.scheduleConfig.bufferMinutes = Math.max(0, Number(document.getElementById("set-buffer").value) || 0);
       db.scheduleConfig.minLeadTimeHours = Math.max(0, Number(document.getElementById("set-lead").value) || 0);
       db.scheduleConfig.maxAdvanceDays = Math.max(1, Number(document.getElementById("set-advance").value) || 30);
       db.scheduleConfig.weeklyHours = newWeekly;
 
-      await persist("Horarios guardados ✓");
+      const ok = await persist("Horarios guardados ✓");
+      if (!ok) db.scheduleConfig = prevSchedule;
     });
 
-    // Ajustes: Marca & Estilo
+    // Ajustes: Marca, Estilo y Notificaciones MailApp
     document.getElementById("settings-brand-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const db = getDb();
@@ -1286,16 +1520,34 @@ window.NailStudioAdmin = (function () {
         return;
       }
 
+      const ownerEmailEl = document.getElementById("set-owner-email");
+      const publicUrlEl = document.getElementById("set-public-site-url");
+      const ownerEmailVal = ownerEmailEl ? ownerEmailEl.value.trim().toLowerCase() : null;
+      const publicUrlVal = publicUrlEl ? publicUrlEl.value.trim() : null;
+
+      if (ownerEmailVal && !EMAIL_REGEX.test(ownerEmailVal)) {
+        ctx.showToast("Revisa el formato del correo de la dueña.");
+        return;
+      }
+      if (publicUrlVal && !/^https?:\/\//i.test(publicUrlVal)) {
+        ctx.showToast("La URL pública debe comenzar con https://");
+        return;
+      }
+
+      const prevTenant = JSON.parse(JSON.stringify(t));
       t.brandName = brandName;
       t.tagline = document.getElementById("set-tagline").value.trim();
       t.address = document.getElementById("set-address").value.trim();
       t.instagram = document.getElementById("set-instagram").value.trim();
       t.whatsappNumber = Sch.normalizePhoneDigits(document.getElementById("set-wa-number").value);
+      if (ownerEmailVal !== null) t.ownerEmail = ownerEmailVal;
+      if (publicUrlVal !== null) t.publicSiteUrl = publicUrlVal;
       t.theme = t.theme || {};
       t.theme.stickerDensity = document.getElementById("set-density").value;
       t.theme.accentCherry = document.getElementById("set-cherry-color").value;
 
-      await persist("Marca y estilo actualizados ✓");
+      const ok = await persist("Marca y notificaciones actualizadas ✓");
+      if (!ok) db.tenant = prevTenant;
     });
 
     // Ajustes: Cambio de PIN
@@ -1325,18 +1577,25 @@ window.NailStudioAdmin = (function () {
         return;
       }
 
+      const prevPin = db.tenant.adminPin;
       db.tenant.adminPin = next;
+      const ok = await persist("PIN actualizado ✓");
+      if (!ok) {
+        db.tenant.adminPin = prevPin;
+        return;
+      }
       document.getElementById("set-pin-current").value = "";
       document.getElementById("set-pin-new").value = "";
       document.getElementById("set-pin-confirm").value = "";
-      await persist("PIN actualizado ✓");
     });
 
-    // Ajustes: Guardar URL GAS (preparatorio Etapa 4)
+    // Ajustes: Guardar URL GAS
     document.getElementById("btn-save-gas").addEventListener("click", async () => {
       const db = getDb();
+      const prevUrl = db.tenant.gasEndpoint;
       db.tenant.gasEndpoint = document.getElementById("set-gas-endpoint").value.trim();
-      await persist("URL Apps Script guardada (lista para Etapa 4)");
+      const ok = await persist("URL Apps Script guardada ✓");
+      if (!ok) db.tenant.gasEndpoint = prevUrl;
     });
 
     // Respaldo: Exportar / Importar JSON

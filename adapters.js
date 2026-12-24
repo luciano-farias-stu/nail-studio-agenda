@@ -1,8 +1,8 @@
 /* ==========================================================================
-   Adaptadores de persistencia: Modo Local (localStorage) y Modo Google Sheets
+   Adaptadores de persistencia: Modo Local y Modo Google Sheets + MailApp
    ========================================================================== */
 window.NailStudioAdapters = (function () {
-  // ▼▼▼ PEGA AQUÍ TU URL /exec DE GOOGLE APPS SCRIPT (ETAPA 4) ▼▼▼
+  // ▼▼▼ PEGA AQUÍ TU URL /exec DE GOOGLE APPS SCRIPT ▼▼▼
   const DEFAULT_GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbwCLItyU8IxMlwVus7bVwaYELxteMf5Ti5TUN8Cs9ejMTU26Z4krlFwlXAOmOpVskOJGQ/exec";
   // ▲▲▲ Ejemplo: "https://script.google.com/macros/s/AKfycb.../exec" ▲▲▲
 
@@ -45,7 +45,7 @@ window.NailStudioAdapters = (function () {
       const saved = String(localStorage.getItem(GAS_URL_OVERRIDE_KEY) || "").trim();
       if (isValidGasUrl(saved)) return saved;
     } catch {
-      // ignorar si localStorage no está disponible
+      // ignorar
     }
     return "";
   }
@@ -67,8 +67,10 @@ window.NailStudioAdapters = (function () {
     return parsed;
   }
 
-  /* ---------- Adaptador Local (sin servidor) ---------- */
+  /* ---------- Adaptador Local ---------- */
   function createLocalAdapter(defaultData) {
+    let lastSaveMeta = { notifiedCount: 0, emailWarnings: [] };
+
     function readLocal() {
       try {
         const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
@@ -98,26 +100,28 @@ window.NailStudioAdapters = (function () {
     return {
       mode: "local",
       getStatusLabel() {
-        return "Modo local (localStorage). Pega tu URL /exec en adapters.js o Ajustes para sincronizar entre celulares.";
+        return "Modo local (localStorage). Pega tu URL /exec en adapters.js para sincronizar y enviar correos.";
+      },
+      getLastSaveMeta() {
+        return lastSaveMeta;
       },
       async load() {
         return readLocal();
       },
       async save(nextDb) {
+        lastSaveMeta = { notifiedCount: 0, emailWarnings: [] };
         return writeLocal(nextDb);
       },
       async createBooking(newBooking) {
         const cur = readLocal();
+        const Sch = window.NailStudioScheduler;
         const conflict = cur.bookings.some((b) => {
           if (b.date !== newBooking.date || b.status === "Cancelada") return false;
-          const Sch = window.NailStudioScheduler;
           const bs = Sch.parseTimeToMin(b.startTime);
           const be = Sch.parseTimeToMin(b.endTime);
           const cs = Sch.parseTimeToMin(newBooking.startTime);
           const ce = Sch.parseTimeToMin(newBooking.endTime);
-          const bb = Number(b.bufferMin) || 0;
-          const cb = Number(newBooking.bufferMin) || 0;
-          return cs < be + bb && ce + cb > bs;
+          return cs < be + (Number(b.bufferMin) || 0) && ce + (Number(newBooking.bufferMin) || 0) > bs;
         });
         if (conflict) {
           const err = new Error("Ese bloque ya está ocupado. Elige otro horario.");
@@ -126,8 +130,12 @@ window.NailStudioAdapters = (function () {
           throw err;
         }
         cur.bookings.push(newBooking);
-        const savedDb = writeLocal(cur);
-        return { booking: deepClone(newBooking), data: savedDb };
+        return {
+          booking: deepClone(newBooking),
+          data: writeLocal(cur),
+          ownerNotified: false,
+          ownerEmailError: "",
+        };
       },
       async verifyPin(pin) {
         const cur = readLocal();
@@ -144,21 +152,20 @@ window.NailStudioAdapters = (function () {
       },
       clearAdminSession() {},
       async reset() {
-        const seeded = deepClone(defaultData);
-        return writeLocal(seeded);
+        return writeLocal(deepClone(defaultData));
       },
       async importJson(text) {
-        const parsed = validateDbShape(JSON.parse(text));
-        return writeLocal(parsed);
+        return writeLocal(validateDbShape(JSON.parse(text)));
       },
     };
   }
 
-  /* ---------- Adaptador Google Sheets (Etapa 4) ---------- */
+  /* ---------- Adaptador Google Sheets + MailApp ---------- */
   function createGasAdapter(endpoint, defaultData) {
-    let sessionPin = ""; // solo vive en RAM (se limpia al recargar o bloquear)
+    let sessionPin = "";
     let knownBookingIds = new Set();
     let knownBlockIds = new Set();
+    let lastSaveMeta = { notifiedCount: 0, emailWarnings: [] };
 
     function trackIds(db) {
       knownBookingIds = new Set((db.bookings || []).map((b) => String(b.id)));
@@ -194,7 +201,6 @@ window.NailStudioAdapters = (function () {
     async function gasPost(payload) {
       let res;
       try {
-        // Content-Type text/plain evita el preflight CORS que Apps Script no soporta
         res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -231,7 +237,10 @@ window.NailStudioAdapters = (function () {
     return {
       mode: "gas",
       getStatusLabel() {
-        return "Conectado en vivo a Google Sheets (anti-choques activo).";
+        return "Conectado en vivo a Google Sheets (anti-choques + correos MailApp activos).";
+      },
+      getLastSaveMeta() {
+        return lastSaveMeta;
       },
       async load() {
         const res = await gasGet("getPublicState");
@@ -248,6 +257,8 @@ window.NailStudioAdapters = (function () {
         return {
           booking: res.booking,
           data: ensureEndpointField(res.data),
+          ownerNotified: Boolean(res.ownerNotified),
+          ownerEmailError: res.ownerEmailError || "",
         };
       },
       async verifyPin(pin) {
@@ -296,13 +307,14 @@ window.NailStudioAdapters = (function () {
           replaceAll: Boolean(opts.replaceAll),
         });
 
-        // Si cambió el PIN en Ajustes, actualizar el PIN en memoria
-        const updatedPin = String(res.data?.tenant?.adminPin || "").trim();
-        if (/^\d{4}$/.test(updatedPin)) {
-          sessionPin = updatedPin;
-        }
+        lastSaveMeta = {
+          notifiedCount: Number(res.notifiedCount) || 0,
+          emailWarnings: Array.isArray(res.emailWarnings) ? res.emailWarnings : [],
+        };
 
-        // Si en Ajustes se guardó otra URL /exec válida, recordarla
+        const updatedPin = String(res.data?.tenant?.adminPin || "").trim();
+        if (/^\d{4}$/.test(updatedPin)) sessionPin = updatedPin;
+
         if (nextDb.tenant?.gasEndpoint && isValidGasUrl(nextDb.tenant.gasEndpoint)) {
           try {
             localStorage.setItem(GAS_URL_OVERRIDE_KEY, nextDb.tenant.gasEndpoint.trim());
@@ -328,14 +340,14 @@ window.NailStudioAdapters = (function () {
           pin: sessionPin,
           data: seedPayload,
         });
+        lastSaveMeta = { notifiedCount: 0, emailWarnings: [] };
         sessionPin = String(res.data?.tenant?.adminPin || "1234").trim();
         const freshDb = ensureEndpointField(res.data);
         trackIds(freshDb);
         return freshDb;
       },
       async importJson(text) {
-        const parsed = validateDbShape(JSON.parse(text));
-        return this.save(parsed, { replaceAll: true });
+        return this.save(validateDbShape(JSON.parse(text)), { replaceAll: true });
       },
     };
   }
@@ -343,10 +355,7 @@ window.NailStudioAdapters = (function () {
   function createAdapter(requestedMode, options = {}) {
     const defaultData = options.defaultData;
     const endpoint = resolveGasEndpoint();
-    if (requestedMode === "gas" && endpoint) {
-      return createGasAdapter(endpoint, defaultData);
-    }
-    if (requestedMode === "auto" && endpoint) {
+    if ((requestedMode === "gas" || requestedMode === "auto") && endpoint) {
       return createGasAdapter(endpoint, defaultData);
     }
     return createLocalAdapter(defaultData);
