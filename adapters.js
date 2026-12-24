@@ -3,7 +3,7 @@
    ========================================================================== */
 window.NailStudioAdapters = (function () {
   // ▼▼▼ PEGA AQUÍ TU URL /exec DE GOOGLE APPS SCRIPT ▼▼▼
-  const DEFAULT_GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbwCLItyU8IxMlwVus7bVwaYELxteMf5Ti5TUN8Cs9ejMTU26Z4krlFwlXAOmOpVskOJGQ/exec";
+  const DEFAULT_GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbz6sE86hD0A38P1GKH1nHW_dX6-92X6qQyG92jRJX7-vSsHwyiDwxSmCn4WC6wB_5q2-w/exec";
   // ▲▲▲ Ejemplo: "https://script.google.com/macros/s/AKfycb.../exec" ▲▲▲
 
   const LOCAL_STORAGE_KEY = "nail_studio_db_v1";
