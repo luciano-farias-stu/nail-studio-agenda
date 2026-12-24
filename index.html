@@ -326,17 +326,18 @@
                   <input id="input-phone" type="tel" inputmode="tel" placeholder="+56 9 1234 5678" autocomplete="tel" required />
                 </label>
               </div>
-              <label class="field-group" for="input-email">
-  <span>Correo electrónico (para confirmar tu hora) *</span>
-  <input
-    id="input-email"
-    type="email"
-    inputmode="email"
-    autocomplete="email"
-    placeholder="tu.correo@gmail.com"
-    required
-  />
-</label>
+
+              <label class="field" for="input-email" style="margin-bottom:12px">
+                <span class="field-label">Correo electrónico (para confirmar tu hora) <b class="req">*</b></span>
+                <input
+                  id="input-email"
+                  type="email"
+                  inputmode="email"
+                  autocomplete="email"
+                  placeholder="tu.correo@gmail.com"
+                  required
+                />
+              </label>
 
               <div class="ref-section">
                 <span class="field-label">Diseño de referencia <small class="muted">(opcional)</small></span>
@@ -409,7 +410,7 @@
           <span class="hand-note-sm">Panel del estudio</span>
           <h2 class="section-title">Gestión de Agenda &amp; Negocio</h2>
           <p class="stage-text-sm">
-            Todo lo que edites aquí se refleja en vivo en la Vista Clienta y se guarda en este navegador (listo para enlazar a Google Sheets en la Etapa 4).
+            Todo lo que edites aquí se refleja en vivo en la Vista Clienta y se sincroniza con Google Sheets (con respaldo local en este navegador).
           </p>
         </div>
         <div class="admin-banner-actions">
@@ -417,14 +418,10 @@
             <span class="chip-dot"></span>
             <span id="admin-density-label">Stickers: MAX</span>
           </button>
-          <button id="btn-back-client" class="btn-secondary-cream" type="button">
-            
           <button id="btn-admin-refresh" class="chip-btn" type="button" title="Sincronizar reservas desde Google Sheets">
-  ↻ Actualizar
-</button>
-<button id="btn-admin-refresh" class="chip-btn" type="button" title="Sincronizar reservas desde Google Sheets">
-  ↻ Actualizar
-</button>
+            ↻ Actualizar
+          </button>
+          <button id="btn-back-client" class="btn-secondary-cream" type="button">
             ← Vista Clienta
           </button>
           <button id="btn-admin-logout" class="chip-btn danger-chip" type="button">
@@ -526,7 +523,7 @@
 
         <div id="catalog-gallery-view" hidden>
           <div class="info-callout">
-            Guarda tus fotos optimizadas (<code>.webp</code>) dentro de <code>assets/nails/</code> y escribe aquí su ruta (ej. <code>assets/nails/nuevo-set.webp</code>) o una URL pública. Evita imágenes en Base64 para no llenar <code>localStorage</code>.
+            Guarda tus fotos optimizadas (<code>.webp</code>) dentro de <code>assets/nails/</code> y escribe aquí su ruta (ej. <code>assets/nails/nuevo-set.webp</code>) o una URL pública. Evita imágenes en Base64 para no sobrecargar el almacenamiento ni la sincronización.
           </div>
           <div class="admin-toolbar">
             <span class="storage-hint">Cualquier nueva categoría en «Filtro» crea su pestaña sola en el Lookbook.</span>
@@ -618,6 +615,17 @@
               </label>
             </div>
 
+            <div class="form-grid" style="margin-bottom:10px">
+              <label class="field" for="set-owner-email">
+                <span class="field-label">Correo dueña (avisos de reservas)</span>
+                <input id="set-owner-email" type="email" inputmode="email" placeholder="tu.estudio@gmail.com" />
+              </label>
+              <label class="field" for="set-public-site-url">
+                <span class="field-label">URL pública de la web</span>
+                <input id="set-public-site-url" type="url" placeholder="https://tu-sitio.com" />
+              </label>
+            </div>
+
             <button type="submit" class="btn-primary-cherry btn-sm">Guardar marca y estilo</button>
           </form>
 
@@ -625,7 +633,7 @@
           <form id="settings-pin-form" class="settings-card">
             <div class="settings-head">
               <h3 class="mini-heading" style="margin:0">Seguridad del Panel (PIN)</h3>
-              <p>Mientras opere en <code>localStorage</code> es una barrera visual; en la Etapa 4 se validará en Google Apps Script.</p>
+              <p>Cambia el código de 4 dígitos de acceso al panel del estudio.</p>
             </div>
             <div class="settings-grid-3">
               <label class="field">
@@ -645,10 +653,10 @@
             <button type="submit" class="btn-primary-cherry btn-sm">Cambiar PIN</button>
           </form>
 
-          <!-- Respaldo y Etapa 4 -->
+          <!-- Respaldo y Google Sheets -->
           <div id="settings-backup" class="settings-card">
             <div class="settings-head">
-              <h3 class="mini-heading" style="margin:0">Respaldo JSON &amp; conexión futura Google Sheets</h3>
+              <h3 class="mini-heading" style="margin:0">Respaldo JSON &amp; conexión Google Sheets</h3>
               <p>Descarga una copia antes de hacer cambios grandes o migrar a otro dispositivo.</p>
             </div>
 
@@ -667,12 +675,12 @@
 
             <div class="gas-row">
               <label class="field flex-1">
-                <span class="field-label">URL Web App Google Apps Script <small class="muted">(Etapa 4)</small></span>
+                <span class="field-label">URL Web App Google Apps Script</span>
                 <input id="set-gas-endpoint" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
               </label>
               <button id="btn-save-gas" type="button" class="chip-btn">Guardar URL</button>
             </div>
-            <p id="storage-status" class="storage-hint" style="margin-top:10px">Persistiendo en localStorage</p>
+            <p id="storage-status" class="storage-hint" style="margin-top:10px">Sincronizando con Google Sheets…</p>
           </div>
         </div>
       </div>
@@ -829,6 +837,10 @@
             <input id="mb-phone" type="tel" placeholder="+56 9 1234 5678" />
           </label>
         </div>
+        <label class="field" for="mb-email">
+          <span class="field-label">Correo clienta <small class="muted">(opcional, para confirmación)</small></span>
+          <input id="mb-email" type="email" inputmode="email" placeholder="clienta@gmail.com" />
+        </label>
         <label class="field">
           <span class="field-label">Servicio base</span>
           <select id="mb-service"></select>

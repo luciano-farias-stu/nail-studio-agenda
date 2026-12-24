@@ -39,14 +39,14 @@ window.NailStudioAdapters = (function () {
   }
 
   function resolveGasEndpoint() {
-    const fixed = String(DEFAULT_GAS_ENDPOINT || "").trim();
-    if (isValidGasUrl(fixed)) return fixed;
     try {
       const saved = String(localStorage.getItem(GAS_URL_OVERRIDE_KEY) || "").trim();
       if (isValidGasUrl(saved)) return saved;
     } catch {
       // ignorar
     }
+    const fixed = String(DEFAULT_GAS_ENDPOINT || "").trim();
+    if (isValidGasUrl(fixed)) return fixed;
     return "";
   }
 
@@ -115,15 +115,34 @@ window.NailStudioAdapters = (function () {
       async createBooking(newBooking) {
         const cur = readLocal();
         const Sch = window.NailStudioScheduler;
-        const conflict = cur.bookings.some((b) => {
+        const defaultBuffer =
+          cur.scheduleConfig?.bufferMinutes !== undefined &&
+          cur.scheduleConfig?.bufferMinutes !== null &&
+          cur.scheduleConfig?.bufferMinutes !== ""
+            ? Math.max(0, Number(cur.scheduleConfig.bufferMinutes) || 0)
+            : 15;
+
+        const cs = Sch.parseTimeToMin(newBooking.startTime);
+        const ce = Sch.parseTimeToMin(newBooking.endTime);
+        const cBuf =
+          typeof newBooking.bufferMin === "number" ? newBooking.bufferMin : defaultBuffer;
+
+        const bookingConflict = (cur.bookings || []).some((b) => {
           if (b.date !== newBooking.date || b.status === "Cancelada") return false;
           const bs = Sch.parseTimeToMin(b.startTime);
           const be = Sch.parseTimeToMin(b.endTime);
-          const cs = Sch.parseTimeToMin(newBooking.startTime);
-          const ce = Sch.parseTimeToMin(newBooking.endTime);
-          return cs < be + (Number(b.bufferMin) || 0) && ce + (Number(newBooking.bufferMin) || 0) > bs;
+          const bBuf = typeof b.bufferMin === "number" ? b.bufferMin : defaultBuffer;
+          return cs < be + bBuf && ce + cBuf > bs;
         });
-        if (conflict) {
+
+        const blockConflict = (cur.manualBlocks || []).some((blk) => {
+          if (blk.date !== newBooking.date) return false;
+          const ks = Sch.parseTimeToMin(blk.startTime);
+          const ke = Sch.parseTimeToMin(blk.endTime);
+          return cs < ke && ce > ks;
+        });
+
+        if (bookingConflict || blockConflict) {
           const err = new Error("Ese bloque ya está ocupado. Elige otro horario.");
           err.code = "SLOT_TAKEN";
           err.latestData = cur;
@@ -321,6 +340,12 @@ window.NailStudioAdapters = (function () {
           } catch {
             // ignorar
           }
+        } else if (nextDb.tenant && !String(nextDb.tenant.gasEndpoint || "").trim()) {
+          try {
+            localStorage.removeItem(GAS_URL_OVERRIDE_KEY);
+          } catch {
+            // ignorar
+          }
         }
 
         const freshDb = ensureEndpointField(res.data);
@@ -361,5 +386,5 @@ window.NailStudioAdapters = (function () {
     return createLocalAdapter(defaultData);
   }
 
-  return { createAdapter, formatCLP, uid, todayISO };
+  return { createAdapter, isValidGasUrl, formatCLP, uid, todayISO };
 })();

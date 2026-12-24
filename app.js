@@ -783,15 +783,12 @@
     }
 
     const savedBooking = result.booking;
-    let waMessage = Sch.buildWhatsAppMessage({
+    const waMessage = Sch.buildWhatsAppMessage({
       tenant: db.tenant,
       booking: savedBooking,
       referenceLabel,
       hasLocalPhoto: hadLocalPhoto,
     });
-    if (savedBooking.clientEmail && !waMessage.includes(savedBooking.clientEmail)) {
-      waMessage += `\n• Correo para confirmación: ${savedBooking.clientEmail}`;
-    }
     const waUrl = Sch.buildWhatsAppUrl(db.tenant.whatsappNumber, waMessage);
     lastWhatsAppMessage = waMessage;
 
@@ -808,9 +805,9 @@
       Total a pagar estimado: <strong>${formatCLP(savedBooking.totalPriceCLP)}</strong> · Código: <code>${escapeHtml(savedBooking.id)}</code>
       <div class="flow-info-box">
         <strong>¿Qué sigue?</strong><br/>
-        1. Tu bloque quedó retenido como <strong>Pendiente</strong>. ${escapeHtml(ownerMailLine)}<br/>
-        2. Envía el mensaje por <strong>WhatsApp</strong> abajo para notificar directo a la manicurista.<br/>
-        3. Apenas confirme o rechace tu hora, te llegará un <strong>correo a ${escapeHtml(savedBooking.clientEmail)}</strong> con la confirmación, el horario y el total a pagar.
+1. Tu bloque quedó retenido como <strong>Pendiente</strong>. ${escapeHtml(ownerMailLine)}<br/>
+2. Envía el mensaje por <strong>WhatsApp</strong> abajo para notificar directo a la manicurista.<br/>
+3. Apenas confirme o rechace tu hora, te llegará un <strong>correo a ${escapeHtml(savedBooking.clientEmail)}</strong> con la confirmación, el horario y el total a pagar.
       </div>`;
     document.getElementById("success-wa-link").href = waUrl;
     document.getElementById("success-modal").hidden = false;
@@ -1108,8 +1105,9 @@
     });
 
     document.getElementById("btn-admin-density").addEventListener("click", async () => {
-      const cur = db.tenant.theme.stickerDensity || "max";
-      const next = DENSITY_ORDER[(DENSITY_ORDER.indexOf(cur) + 1) % DENSITY_ORDER.length];
+      db.tenant.theme = db.tenant.theme || {};
+      const prevDensity = db.tenant.theme.stickerDensity || "max";
+      const next = DENSITY_ORDER[(DENSITY_ORDER.indexOf(prevDensity) + 1) % DENSITY_ORDER.length];
       db.tenant.theme.stickerDensity = next;
       try {
         db = await adapter.save(db);
@@ -1119,6 +1117,8 @@
         if (sel) sel.value = next;
         showToast(`Modo visual: ${next.toUpperCase()}`);
       } catch (err) {
+        db.tenant.theme.stickerDensity = prevDensity;
+        applyTheme();
         showToast(err.message || "No se pudo guardar el estilo.");
       }
     });
@@ -1140,6 +1140,14 @@
         showToast(err.message || "Error al restaurar datos.");
       }
     });
+
+    const bookingForm = document.getElementById("booking-form");
+    if (bookingForm) {
+      bookingForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        handleConfirmBooking();
+      });
+    }
 
     const emailInput = document.getElementById("input-email");
     if (emailInput) {

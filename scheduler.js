@@ -15,6 +15,12 @@ window.NailStudioScheduler = (function () {
     return `${h}:${m}`;
   }
 
+  function resolveBufferMinutes(cfg) {
+    const raw = cfg?.bufferMinutes;
+    if (raw === undefined || raw === null || raw === "") return 15;
+    return Math.max(0, Number(raw) || 0);
+  }
+
   // Parse local seguro (evita desfase de día por UTC en Chile -03:00)
   function parseISODateLocal(dateISO) {
     const [y, m, d] = dateISO.split("-").map(Number);
@@ -76,7 +82,7 @@ window.NailStudioScheduler = (function () {
   }
 
   function getOccupiedIntervals(db, dateISO) {
-    const defaultBuffer = db.scheduleConfig?.bufferMinutes ?? 15;
+    const defaultBuffer = resolveBufferMinutes(db.scheduleConfig);
 
     const bookingIntervals = (db.bookings || [])
       .filter((b) => b.date === dateISO && b.status !== "Cancelada")
@@ -102,7 +108,7 @@ window.NailStudioScheduler = (function () {
     if (!durationMin || durationMin <= 0) return [];
     const cfg = db.scheduleConfig || {};
     const step = Number(cfg.slotStepMinutes) || 30;
-    const buffer = Number(cfg.bufferMinutes) || 15;
+    const buffer = resolveBufferMinutes(cfg);
     const minLeadHours = Number(cfg.minLeadTimeHours) || 0;
 
     const dateObj = parseISODateLocal(dateISO);
@@ -204,6 +210,10 @@ window.NailStudioScheduler = (function () {
       `• *Nombre:* ${booking.clientName}`,
       `• *WhatsApp:* ${formatChilePhoneDisplay(booking.clientPhone)}`,
     ];
+
+    if (booking.clientEmail) {
+      lines.push(`• *Correo:* ${booking.clientEmail}`);
+    }
 
     if (referenceLabel) {
       lines.push(`• *Referencia:* ${referenceLabel}`);

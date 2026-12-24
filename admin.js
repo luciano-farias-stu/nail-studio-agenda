@@ -160,9 +160,9 @@ window.NailStudioAdmin = (function () {
     if (anchorWrap && anchorWrap.className) wrap.className = anchorWrap.className;
     if (tag === "label") {
       wrap.setAttribute("for", id);
-      wrap.innerHTML = `<span>${esc(labelText)}</span><input id="${esc(id)}" ${inputAttrs} />`;
+      wrap.innerHTML = `<span class="field-label">${esc(labelText)}</span><input id="${esc(id)}" ${inputAttrs} />`;
     } else {
-      wrap.innerHTML = `<label for="${esc(id)}">${esc(labelText)}</label><input id="${esc(id)}" ${inputAttrs} />`;
+      wrap.innerHTML = `<label class="field-label" for="${esc(id)}">${esc(labelText)}</label><input id="${esc(id)}" ${inputAttrs} />`;
     }
     return wrap;
   }
@@ -1592,9 +1592,24 @@ window.NailStudioAdmin = (function () {
     // Ajustes: Guardar URL GAS
     document.getElementById("btn-save-gas").addEventListener("click", async () => {
       const db = getDb();
+      const nextUrl = document.getElementById("set-gas-endpoint").value.trim();
+      if (
+        nextUrl &&
+        window.NailStudioAdapters.isValidGasUrl &&
+        !window.NailStudioAdapters.isValidGasUrl(nextUrl)
+      ) {
+        ctx.showToast("La URL debe ser una Web App válida de Apps Script (/exec).");
+        return;
+      }
+
       const prevUrl = db.tenant.gasEndpoint;
-      db.tenant.gasEndpoint = document.getElementById("set-gas-endpoint").value.trim();
-      const ok = await persist("URL Apps Script guardada ✓");
+      const changed = nextUrl !== String(prevUrl || "").trim();
+      db.tenant.gasEndpoint = nextUrl;
+      const ok = await persist(
+        changed
+          ? "URL Apps Script guardada ✓ (recarga la página para aplicar el cambio)"
+          : "URL Apps Script guardada ✓"
+      );
       if (!ok) db.tenant.gasEndpoint = prevUrl;
     });
 
